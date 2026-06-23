@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;}
+input,select,button,textarea{font-family:inherit;font-size:inherit;color:inherit;}
+button{cursor:pointer;}
+button:disabled{cursor:not-allowed;}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-thumb{background:#c8cdd4;border-radius:8px;border:2px solid transparent;background-clip:content-box;}
+::-webkit-scrollbar-track{background:transparent;}
+@keyframes tIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+@keyframes dIn{from{opacity:0;transform:translateX(16px);}to{opacity:1;transform:none;}}
+@keyframes fIn{from{opacity:0;}to{opacity:1;}}
+</style>
+</helmet>
+
+<div style="height:100vh;width:100%;overflow:hidden;font-family:'Noto Sans JP',sans-serif;font-size:13px;color:#1b1f24;background:#eef0f3;-webkit-font-smoothing:antialiased;">
+
+<!-- ============ LOGIN ============ -->
+<sc-if value="{{ loggedOut }}" hint-placeholder-val="{{ true }}">
+<div style="height:100vh;display:flex;justify-content:center;overflow:auto;background:radial-gradient(1200px 600px at 50% -10%,#1b2230,#14171c);padding:24px;">
+  <div style="width:400px;margin:auto;flex:none;background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden;">
+    <div style="padding:26px 28px 20px;border-bottom:1px solid #eef0f2;">
+      <div style="display:flex;align-items:center;gap:11px;">
+        <div style="width:34px;height:34px;border-radius:9px;background:#1f6feb;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:18px;">R</div>
+        <div><div style="font-weight:700;font-size:16px;">RichMenu Studio</div><div style="font-size:11px;color:#9aa1aa;">わくわくカフェ · チーム運用コンソール</div></div>
+      </div>
+    </div>
+
+    <sc-if value="{{ isLoginView }}" hint-placeholder-val="{{ true }}">
+    <div style="padding:24px 28px 8px;">
+      <div style="font-weight:700;font-size:15px;margin-bottom:16px;">ログイン</div>
+      <label style="display:block;font-size:11px;color:#6b7280;margin-bottom:5px;">メールアドレス</label>
+      <input ref="{{ loginEmailRef }}" type="email" placeholder="you@wakuwaku.example" style="width:100%;border:1px solid #d8dce1;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:13px;">
+      <label style="display:block;font-size:11px;color:#6b7280;margin-bottom:5px;">パスワード</label>
+      <input ref="{{ loginPwRef }}" type="password" onKeyDown="{{ onLoginKey }}" placeholder="••••" style="width:100%;border:1px solid #d8dce1;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:6px;">
+      <sc-if value="{{ hasError }}" hint-placeholder-val="{{ false }}"><div style="font-size:11.5px;color:#d6453c;margin-bottom:8px;">{{ loginError }}</div></sc-if>
+      <button onClick="{{ onLogin }}" style="width:100%;background:#1f6feb;color:#fff;border:none;border-radius:8px;padding:11px;font-weight:700;font-size:13.5px;margin-top:8px;">ログイン</button>
+      <div style="text-align:center;margin-top:14px;font-size:12px;color:#6b7280;">アカウントをお持ちでない方は <span onClick="{{ onShowRegister }}" style="color:#1f6feb;font-weight:600;cursor:pointer;">新規作成</span></div>
+    </div>
+    <div style="padding:16px 28px 24px;">
+      <div style="display:flex;align-items:center;gap:10px;margin:6px 0 14px;"><div style="flex:1;height:1px;background:#eef0f2;"></div><div style="font-size:10.5px;color:#aeb3ba;">デモアカウントで試す</div><div style="flex:1;height:1px;background:#eef0f2;"></div></div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <sc-for list="{{ quickAccounts }}" as="q" hint-placeholder-count="4">
+          <button onClick="{{ q.onClick }}" style="display:flex;align-items:center;gap:10px;background:#f8f9fb;border:1px solid #eef0f2;border-radius:9px;padding:8px 11px;text-align:left;" style-hover="background:#f0f3f7;">
+            <span style="{{ q.avatarStyle }}">{{ q.initials }}</span>
+            <div style="flex:1;min-width:0;"><div style="font-size:12.5px;font-weight:600;">{{ q.name }}</div><div style="font-size:10.5px;color:#9aa1aa;">{{ q.email }}</div></div>
+            <span style="{{ q.roleBadge }}">{{ q.roleLabel }}</span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="font-size:10.5px;color:#b3b8bf;text-align:center;margin-top:12px;font-family:'IBM Plex Mono',monospace;">demoパスワード: demo</div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isRegisterView }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:24px 28px 26px;">
+      <div style="font-weight:700;font-size:15px;margin-bottom:16px;">アカウントを作成</div>
+      <label style="display:block;font-size:11px;color:#6b7280;margin-bottom:5px;">氏名</label>
+      <input ref="{{ regNameRef }}" placeholder="山田 太郎" style="width:100%;border:1px solid #d8dce1;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:12px;">
+      <label style="display:block;font-size:11px;color:#6b7280;margin-bottom:5px;">メールアドレス</label>
+      <input ref="{{ regEmailRef }}" type="email" placeholder="you@wakuwaku.example" style="width:100%;border:1px solid #d8dce1;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:12px;">
+      <label style="display:block;font-size:11px;color:#6b7280;margin-bottom:5px;">パスワード</label>
+      <input ref="{{ regPwRef }}" type="password" placeholder="••••" style="width:100%;border:1px solid #d8dce1;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:12px;">
+      <label style="display:block;font-size:11px;color:#6b7280;margin-bottom:5px;">権限</label>
+      <select ref="{{ regRoleRef }}" style="width:100%;border:1px solid #d8dce1;border-radius:8px;padding:10px 12px;font-size:13px;background:#fff;margin-bottom:6px;">
+        <option value="member">通常メンバー（作成・編集・公開）</option>
+        <option value="trainee">研修中メンバー（公開は承認制）</option>
+        <option value="admin">管理者（承認・差し戻し・ロック解除）</option>
+      </select>
+      <sc-if value="{{ hasError }}" hint-placeholder-val="{{ false }}"><div style="font-size:11.5px;color:#d6453c;margin:6px 0;">{{ loginError }}</div></sc-if>
+      <button onClick="{{ onRegister }}" style="width:100%;background:#1f6feb;color:#fff;border:none;border-radius:8px;padding:11px;font-weight:700;font-size:13.5px;margin-top:10px;">作成してログイン</button>
+      <div style="text-align:center;margin-top:14px;font-size:12px;color:#6b7280;"><span onClick="{{ onShowLogin }}" style="color:#1f6feb;font-weight:600;cursor:pointer;">← ログインに戻る</span></div>
+    </div>
+    </sc-if>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ APP ============ -->
+<sc-if value="{{ loggedIn }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;height:100vh;width:100%;overflow:hidden;">
+
+  <!-- SIDEBAR -->
+  <aside style="width:212px;flex:none;background:#14171c;color:#9aa3af;display:flex;flex-direction:column;border-right:1px solid #000;">
+    <div style="padding:18px 18px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #23272e;">
+      <div style="width:28px;height:28px;border-radius:7px;background:#1f6feb;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:15px;">R</div>
+      <div style="line-height:1.1;"><div style="color:#fff;font-weight:700;font-size:13.5px;">RichMenu Studio</div><div style="font-size:10.5px;color:#6b7480;font-family:'IBM Plex Mono',monospace;margin-top:2px;">v3.0 · チーム運用</div></div>
+    </div>
+    <nav style="padding:12px 10px;display:flex;flex-direction:column;gap:2px;">
+      <div onClick="{{ onGoStores }}" style="{{ navStoresStyle }}"><span style="width:16px;height:16px;border:1.6px solid currentColor;border-radius:3px;flex:none;display:inline-block;"></span>店舗一覧</div>
+      <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ onGoReview }}" style="{{ navReviewStyle }}">
+          <span style="display:flex;align-items:center;gap:10px;"><span style="width:16px;height:16px;border:1.6px solid currentColor;border-radius:50%;flex:none;display:inline-block;"></span>承認待ち</span>
+          <sc-if value="{{ hasReviewQueue }}" hint-placeholder-val="{{ false }}"><span style="background:#1f6feb;color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;">{{ reviewCount }}</span></sc-if>
+        </div>
+      </sc-if>
+      <div onClick="{{ onGoActivity }}" style="{{ navActivityStyle }}"><span style="width:16px;height:16px;border:1.6px solid currentColor;flex:none;display:inline-block;"></span>アクティビティ</div>
+      <div onClick="{{ onGoSettings }}" style="{{ navSettingsStyle }}"><span style="width:14px;height:10px;border-top:1.6px solid currentColor;border-bottom:1.6px solid currentColor;flex:none;display:inline-block;"></span>設定</div>
+    </nav>
+
+    <div style="padding:10px 14px;margin-top:6px;">
+      <div style="font-size:10px;color:#6b7480;text-transform:uppercase;letter-spacing:.06em;margin-bottom:9px;">チームメンバー</div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <sc-for list="{{ team }}" as="tm" hint-placeholder-count="4">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="{{ tm.avatarStyle }}">{{ tm.initials }}</span>
+            <div style="line-height:1.1;min-width:0;flex:1;"><div style="font-size:11.5px;color:#cdd2d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ tm.name }}</div><div style="font-size:9.5px;color:#6b7480;">{{ tm.roleLabel }}</div></div>
+            <sc-if value="{{ tm.isMe }}" hint-placeholder-val="{{ false }}"><span style="font-size:9px;color:#1f6feb;font-weight:700;">あなた</span></sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="margin-top:auto;padding:12px;border-top:1px solid #23272e;position:relative;">
+      <div onClick="{{ onToggleUserMenu }}" style="background:#1b1f26;border:1px solid #262b33;border-radius:9px;padding:10px 11px;cursor:pointer;display:flex;align-items:center;gap:9px;">
+        <span style="{{ meAvatarStyle }}">{{ meInitials }}</span>
+        <div style="line-height:1.15;min-width:0;flex:1;"><div style="color:#e7eaee;font-weight:500;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ meName }}</div><div style="font-size:10px;color:#8a909a;">{{ meRoleLabel }}</div></div>
+        <span style="color:#6b7480;font-size:11px;">⋯</span>
+      </div>
+      <sc-if value="{{ userMenuOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;left:12px;right:12px;bottom:62px;background:#23272e;border:1px solid #31363e;border-radius:10px;padding:6px;box-shadow:0 -8px 24px rgba(0,0,0,.4);z-index:30;">
+          <div style="padding:8px 10px;border-bottom:1px solid #31363e;margin-bottom:4px;"><div style="font-size:12px;color:#e7eaee;font-weight:500;">{{ meName }}</div><div style="font-size:10px;color:#8a909a;">{{ meEmail }}</div></div>
+          <div onClick="{{ onLogout }}" style="display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;cursor:pointer;color:#e07a7a;font-size:12.5px;" style-hover="background:#2c313a;">⎋ ログアウト</div>
+        </div>
+      </sc-if>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main style="flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;">
+
+    <!-- STORES -->
+    <sc-if value="{{ isStores }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
+      <header style="padding:18px 26px 16px;background:#fff;border-bottom:1px solid #e3e6ea;flex:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div><div style="font-size:11px;color:#9aa1aa;font-family:'IBM Plex Mono',monospace;">わくわくカフェ / 店舗一覧</div><h1 style="margin:4px 0 0;font-size:20px;font-weight:700;letter-spacing:-.01em;">店舗一覧</h1><div style="font-size:12px;color:#6b7280;margin-top:4px;">店舗を選んでリッチメニューを管理します（{{ storeCount }} 店舗）</div></div>
+          <sc-if value="{{ canAddStore }}" hint-placeholder-val="{{ false }}"><button onClick="{{ onAddStore }}" style="border:none;border-radius:8px;padding:10px 16px;font-weight:700;font-size:13px;display:flex;align-items:center;gap:7px;background:#1f6feb;color:#fff;box-shadow:0 1px 2px rgba(31,111,235,.3);"><span style="font-size:16px;line-height:1;font-weight:400;">+</span>店舗を追加</button></sc-if>
+        </div>
+        <sc-if value="{{ proxyNotSet }}" hint-placeholder-val="{{ false }}"><div style="margin-top:14px;background:#fdf6e3;border:1px solid #f0e2c0;border-radius:9px;padding:10px 13px;font-size:12px;color:#8a6314;">⚠ 実際にLINEへ反映するには、まず「設定」でAPIプロキシURLを登録してください。</div></sc-if>
+      </header>
+      <div style="flex:1;overflow:auto;padding:22px 26px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;">
+          <sc-for list="{{ stores }}" as="st" hint-placeholder-count="3">
+            <div style="background:#fff;border:1px solid #e3e6ea;border-radius:12px;padding:18px 18px 16px;display:flex;flex-direction:column;">
+              <div style="display:flex;align-items:center;gap:11px;margin-bottom:14px;">
+                <div style="width:40px;height:40px;border-radius:50%;background:#06c755;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;">店</div>
+                <div style="flex:1;min-width:0;">
+                  <input value="{{ st.name }}" onChange="{{ st.onNameChange }}" title="クリックして店舗名を編集" style="width:100%;font-weight:700;font-size:15px;border:1px solid transparent;border-radius:6px;padding:3px 6px;margin:-3px -6px 1px;background:transparent;" style-hover="border-color:#dde1e6;background:#f7f8fa;" style-focus="border-color:#1f6feb;background:#fff;outline:none;">
+                  <input value="{{ st.lineId }}" onChange="{{ st.onLineIdChange }}" title="LINE ID（任意）" style="width:100%;font-size:11px;color:#9aa1aa;font-family:'IBM Plex Mono',monospace;border:1px solid transparent;border-radius:6px;padding:2px 6px;margin:0 -6px;background:transparent;" style-hover="border-color:#dde1e6;background:#f7f8fa;" style-focus="border-color:#1f6feb;background:#fff;outline:none;color:#4b5159;">
+                </div>
+                <span style="{{ st.statusStyle }}">{{ st.statusLabel }}</span>
+              </div>
+              <div style="display:flex;gap:8px;margin-bottom:14px;">
+                <div style="flex:1;background:#f7f8fa;border:1px solid #eef0f2;border-radius:8px;padding:8px 10px;text-align:center;"><div style="font-size:18px;font-weight:700;">{{ st.menuCount }}</div><div style="font-size:10px;color:#9aa1aa;">メニュー</div></div>
+                <div style="flex:1;background:#f7f8fa;border:1px solid #eef0f2;border-radius:8px;padding:8px 10px;text-align:center;"><div style="font-size:18px;font-weight:700;color:#15a05a;">{{ st.publishedCount }}</div><div style="font-size:10px;color:#9aa1aa;">公開中</div></div>
+                <div style="flex:1;background:#f7f8fa;border:1px solid #eef0f2;border-radius:8px;padding:8px 10px;text-align:center;"><div style="font-size:18px;font-weight:700;color:#1f6feb;">{{ st.reviewCount }}</div><div style="font-size:10px;color:#9aa1aa;">承認待ち</div></div>
+              </div>
+              <div style="font-size:11px;color:#6b7280;margin-bottom:6px;">この店舗のチャネルアクセストークン</div>
+              <input type="password" value="{{ st.token }}" onChange="{{ st.onTokenChange }}" disabled="{{ st.tokenLocked }}" placeholder="トークンを貼り付け" style="width:100%;border:1px solid #d8dce1;border-radius:8px;padding:8px 10px;font-size:12px;font-family:'IBM Plex Mono',monospace;margin-bottom:8px;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+                <button onClick="{{ st.onTest }}" disabled="{{ st.tokenLocked }}" style="background:#fff;border:1px solid #d8dce1;border-radius:7px;padding:6px 12px;font-size:11.5px;font-weight:600;color:#4b5159;">接続テスト</button>
+                <sc-if value="{{ st.statusMsg }}" hint-placeholder-val="{{ false }}"><span style="font-size:10.5px;color:#9aa1aa;font-family:'IBM Plex Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ st.statusMsg }}</span></sc-if>
+              </div>
+              <button onClick="{{ st.onEnter }}" style="margin-top:auto;background:#1f6feb;color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:700;">この店舗を管理 →</button>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- DASHBOARD -->
+    <sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
+      <header style="padding:18px 26px 16px;background:#fff;border-bottom:1px solid #e3e6ea;flex:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button onClick="{{ onBackToStores }}" style="background:#fff;border:1px solid #d8dce1;border-radius:7px;padding:7px 11px;font-size:12px;color:#4b5159;font-weight:500;flex:none;">← 店舗一覧</button>
+            <div><div style="font-size:11px;color:#9aa1aa;font-family:'IBM Plex Mono',monospace;">店舗一覧 / {{ storeName }}</div><h1 style="margin:4px 0 0;font-size:20px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:9px;">{{ storeName }}<button onClick="{{ onRenameStore }}" title="店舗名を変更" style="background:#fff;border:1px solid #d8dce1;border-radius:6px;padding:3px 8px;font-size:11px;color:#6b7280;font-weight:500;">✎ 名称変更</button><span style="font-size:12px;font-weight:400;color:#9aa1aa;font-family:'IBM Plex Mono',monospace;">{{ storeLineId }}</span></h1></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div style="display:flex;align-items:center;"><sc-for list="{{ team }}" as="av" hint-placeholder-count="4"><span style="{{ av.stackStyle }}" title="{{ av.name }}">{{ av.initials }}</span></sc-for></div>
+            <button onClick="{{ onCreate }}" style="border:none;border-radius:8px;padding:10px 16px;font-weight:700;font-size:13px;display:flex;align-items:center;gap:7px;background:#1f6feb;color:#fff;box-shadow:0 1px 2px rgba(31,111,235,.3);"><span style="font-size:16px;line-height:1;font-weight:400;">+</span>新規メニューを作成</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:16px;">
+          <div style="flex:1;background:#f7f8fa;border:1px solid #e7eaee;border-radius:9px;padding:12px 14px;"><div style="font-size:11px;color:#6b7280;">登録メニュー</div><div style="font-size:22px;font-weight:700;margin-top:2px;">{{ statTotal }}<span style="font-size:12px;font-weight:400;color:#9aa1aa;margin-left:3px;">件</span></div></div>
+          <div style="flex:1;background:#f7f8fa;border:1px solid #e7eaee;border-radius:9px;padding:12px 14px;"><div style="font-size:11px;color:#6b7280;">承認待ち</div><div style="font-size:22px;font-weight:700;margin-top:2px;color:#1f6feb;">{{ statReview }}<span style="font-size:12px;font-weight:400;color:#9aa1aa;margin-left:3px;">件</span></div></div>
+          <div style="flex:1;background:#f7f8fa;border:1px solid #e7eaee;border-radius:9px;padding:12px 14px;"><div style="font-size:11px;color:#6b7280;">公開中</div><div style="font-size:22px;font-weight:700;margin-top:2px;color:#15a05a;">{{ statPublished }}<span style="font-size:12px;font-weight:400;color:#9aa1aa;margin-left:3px;">件</span></div></div>
+          <div style="flex:1.6;background:#eef4ff;border:1px solid #d4e2fb;border-radius:9px;padding:12px 14px;"><div style="font-size:11px;color:#1f6feb;display:flex;align-items:center;gap:6px;"><span style="width:7px;height:7px;border-radius:50%;background:#1f6feb;display:inline-block;"></span>デフォルト設定中</div><div style="font-size:15px;font-weight:700;margin-top:5px;color:#163b7a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ defaultName }}</div></div>
+        </div>
+      </header>
+
+      <div style="flex:1;overflow:auto;padding:0 26px 26px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 2px 10px;position:sticky;top:0;background:#eef0f3;z-index:1;">
+          <div style="display:flex;gap:4px;">
+            <button onClick="{{ onFilterAll }}" style="{{ fAllStyle }}">すべて</button>
+            <button onClick="{{ onFilterMine }}" style="{{ fMineStyle }}">自分が編集</button>
+            <button onClick="{{ onFilterReview }}" style="{{ fReviewStyle }}">承認待ち</button>
+            <button onClick="{{ onFilterPub }}" style="{{ fPubStyle }}">公開中</button>
+          </div>
+          <div style="font-size:11px;color:#9aa1aa;font-family:'IBM Plex Mono',monospace;">更新日順</div>
+        </div>
+
+        <div style="background:#fff;border:1px solid #e3e6ea;border-radius:11px;overflow:hidden;">
+          <div style="display:grid;grid-template-columns:56px minmax(140px,1fr) 116px 78px 96px 96px 150px;gap:0;padding:11px 16px;background:#fafbfc;border-bottom:1px solid #eaedf0;font-size:11px;color:#8a909a;font-weight:500;letter-spacing:.02em;"><div>プレビュー</div><div>メニュー名</div><div>最終編集者</div><div>サイズ</div><div>状態</div><div>更新</div><div style="text-align:right;">操作</div></div>
+          <sc-for list="{{ menus }}" as="m" hint-placeholder-count="4">
+            <div style="display:grid;grid-template-columns:56px minmax(140px,1fr) 116px 78px 96px 96px 150px;gap:0;padding:13px 16px;border-bottom:1px solid #f0f2f4;align-items:center;">
+              <div style="width:52px;flex:none;"><div style="{{ m.thumbStyle }}"><sc-for list="{{ m.thumbAreas }}" as="c" hint-placeholder-count="3"><div style="{{ c.boxStyle }}"></div></sc-for></div></div>
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:center;gap:7px;">
+                  <span style="font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ m.name }}</span>
+                  <sc-if value="{{ m.isDefault }}" hint-placeholder-val="{{ false }}"><span style="background:#1f6feb;color:#fff;font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:4px;flex:none;">デフォルト</span></sc-if>
+                  <sc-if value="{{ m.isMultiPage }}" hint-placeholder-val="{{ false }}"><span style="background:#ece4fb;color:#7048e8;font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:4px;flex:none;white-space:nowrap;">{{ m.pageCount }}枚</span></sc-if>
+                  <sc-if value="{{ m.locked }}" hint-placeholder-val="{{ false }}"><span style="background:#fbf2e0;color:#b7791f;font-size:9.5px;font-weight:600;padding:2px 6px;border-radius:4px;flex:none;white-space:nowrap;">🔒 {{ m.lockedName }}</span></sc-if>
+                </div>
+                <div style="font-size:10.5px;color:#9aa1aa;font-family:'IBM Plex Mono',monospace;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ m.richMenuId }}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:7px;min-width:0;"><span style="{{ m.editorAvatar }}">{{ m.editorInitials }}</span><span style="font-size:11.5px;color:#4b5159;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ m.editorName }}</span></div>
+              <div style="font-size:12px;color:#4b5159;"><div>{{ m.sizeLabel }}</div><div style="font-size:10px;color:#9aa1aa;font-family:'IBM Plex Mono',monospace;margin-top:2px;">{{ m.dims }}</div></div>
+              <div><span style="{{ m.statusStyle }}">{{ m.statusShort }}</span></div>
+              <div style="font-size:11px;color:#6b7280;font-family:'IBM Plex Mono',monospace;">{{ m.updatedShort }}</div>
+              <div style="display:flex;gap:5px;justify-content:flex-end;">
+                <button onClick="{{ m.onEdit }}" style="background:#1f6feb;color:#fff;border:none;border-radius:6px;padding:6px 11px;font-size:12px;font-weight:600;">編集</button>
+                <button onClick="{{ m.onSetDefault }}" disabled="{{ m.defDisabled }}" title="デフォルトに設定" style="{{ m.iconDefStyle }}">★</button>
+                <button onClick="{{ m.onDuplicate }}" title="複製" style="background:#fff;border:1px solid #d8dce1;border-radius:6px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;color:#5b636d;font-size:13px;">⧉</button>
+                <button onClick="{{ m.onDelete }}" disabled="{{ m.delDisabled }}" title="削除" style="{{ m.iconDelStyle }}">🗑</button>
+              </div>
+            </div>
+          </sc-for>
+          <sc-if value="{{ noMenus }}" hint-placeholder-val="{{ false }}"><div style="padding:40px;text-align:center;color:#aeb3ba;font-size:12.5px;">該当するメニューがありません</div></sc-if>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- EDITOR -->
+    <sc-if value="{{ isEditor }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
+      <header style="padding:0 20px;height:56px;flex:none;background:#fff;border-bottom:1px solid #e3e6ea;display:flex;align-items:center;gap:14px;">
+        <button onClick="{{ onBack }}" style="background:#fff;border:1px solid #d8dce1;border-radius:7px;padding:7px 12px;font-size:12px;color:#4b5159;font-weight:500;">← 一覧</button>
+        <div style="width:1px;height:24px;background:#e3e6ea;"></div>
+        <div style="min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px;">{{ menu.name }}</span>
+            <span style="{{ menu.statusStyle }}">{{ menu.statusLabel }}</span>
+            <sc-if value="{{ menu.isDefault }}" hint-placeholder-val="{{ false }}"><span style="background:#1f6feb;color:#fff;font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:4px;">デフォルト</span></sc-if>
+          </div>
+          <div style="font-size:10.5px;color:#9aa1aa;font-family:'IBM Plex Mono',monospace;">{{ menu.richMenuId }} · {{ menu.dims }}</div>
+        </div>
+        <div style="margin-left:14px;display:flex;align-items:center;"><sc-for list="{{ presence }}" as="p" hint-placeholder-count="2"><span style="{{ p.stackStyle }}" title="{{ p.title }}">{{ p.initials }}</span></sc-for></div>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:10px;">
+          <div style="display:flex;background:#f2f4f6;border-radius:8px;padding:3px;gap:2px;"><button onClick="{{ onEditTab }}" style="{{ tabEditStyle }}">エディタ</button><button onClick="{{ onPreviewTab }}" style="{{ tabPreviewStyle }}">プレビュー</button></div>
+          <button onClick="{{ onOpenVersions }}" style="background:#fff;border:1px solid #d8dce1;border-radius:7px;padding:8px 11px;font-size:12px;color:#4b5159;font-weight:500;">⟲ 履歴</button>
+          <button onClick="{{ onOpenApi }}" style="background:#fff;border:1px solid #d8dce1;border-radius:7px;padding:8px 11px;font-size:12px;color:#4b5159;font-weight:500;font-family:'IBM Plex Mono',monospace;">&lt;/&gt; API</button>
+          <sc-if value="{{ showSecondary }}" hint-placeholder-val="{{ false }}"><button onClick="{{ onSecondary }}" style="background:#fff;border:1px solid #f0d4d4;color:#d6453c;border-radius:7px;padding:9px 13px;font-size:12.5px;font-weight:700;">{{ secondaryLabel }}</button></sc-if>
+          <sc-if value="{{ hasPrimary }}" hint-placeholder-val="{{ true }}"><button onClick="{{ onPrimary }}" style="{{ primaryStyle }}">{{ primaryLabel }}</button></sc-if>
+          <sc-if value="{{ hasInfoChip }}" hint-placeholder-val="{{ false }}"><span style="{{ infoChipStyle }}">{{ infoChipLabel }}</span></sc-if>
+        </div>
+      </header>
+
+      <div style="flex:none;background:#fff;border-bottom:1px solid #eef0f2;padding:9px 20px;display:flex;align-items:center;gap:20px;">
+        <div style="display:flex;align-items:center;gap:0;">
+          <sc-for list="{{ steps }}" as="st" hint-placeholder-count="3"><div style="display:flex;align-items:center;"><span style="{{ st.dotStyle }}">{{ st.mark }}</span><span style="{{ st.labelStyle }}">{{ st.label }}</span><sc-if value="{{ st.hasLine }}" hint-placeholder-val="{{ true }}"><span style="{{ st.lineStyle }}"></span></sc-if></div></sc-for>
+        </div>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:#8a909a;">最終編集者</span><span style="{{ menu.editorAvatar }}">{{ menu.editorInitials }}</span><span style="font-size:12px;font-weight:500;">{{ menu.editorName }}</span></div>
+      </div>
+
+      <sc-if value="{{ showLockBanner }}" hint-placeholder-val="{{ false }}"><div style="flex:none;background:#fbf2e0;border-bottom:1px solid #f0e2c0;padding:9px 20px;display:flex;align-items:center;gap:10px;font-size:12.5px;color:#8a6314;">🔒 <b>{{ lockHolderName }}</b> さんが編集中です。閲覧のみ可能です。<sc-if value="{{ canTakeOver }}" hint-placeholder-val="{{ false }}"><button onClick="{{ onTakeOver }}" style="margin-left:auto;background:#fff;border:1px solid #e3cf94;color:#8a6314;border-radius:6px;padding:5px 11px;font-size:11.5px;font-weight:700;">ロックを解除して編集</button></sc-if></div></sc-if>
+      <sc-if value="{{ showChangesBanner }}" hint-placeholder-val="{{ false }}"><div style="flex:none;background:#fdeaea;border-bottom:1px solid #f6d4d4;padding:9px 20px;display:flex;align-items:flex-start;gap:10px;font-size:12.5px;color:#b53b30;"><span style="margin-top:1px;">⚠</span><div><b>差し戻し</b>（{{ reviewByName }}）: {{ reviewComment }}</div></div></sc-if>
+
+      <div style="flex:1;display:flex;min-height:0;overflow:hidden;">
+        <sc-if value="{{ isEditView }}" hint-placeholder-val="{{ true }}">
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;overflow:auto;background:#f4f5f7;{{ editAreaOpacity }}">
+          <div style="padding:14px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:#8a909a;font-weight:500;">サイズ</span><div style="display:flex;background:#fff;border:1px solid #dde1e6;border-radius:7px;overflow:hidden;"><button onClick="{{ onSizeLarge }}" disabled="{{ readOnly }}" style="{{ sizeLargeStyle }}">大 2500×1686</button><button onClick="{{ onSizeSmall }}" disabled="{{ readOnly }}" style="{{ sizeSmallStyle }}">小 2500×843</button></div></div>
+            <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:#8a909a;font-weight:500;">操作</span><div style="display:flex;background:#fff;border:1px solid #dde1e6;border-radius:7px;overflow:hidden;"><button onClick="{{ onSelectMode }}" disabled="{{ readOnly }}" style="{{ modeSelectStyle }}">▣ 選択・移動</button><button onClick="{{ onDrawMode }}" disabled="{{ readOnly }}" style="{{ modeDrawStyle }}">✎ 領域を描く</button></div></div>
+            <div style="margin-left:auto;font-size:11px;color:#9aa1aa;font-family:'IBM Plex Mono',monospace;">{{ areaCountLabel }}</div>
+          </div>
+          <div style="padding:0 24px;display:flex;justify-content:center;">
+            <div style="width:100%;max-width:760px;">
+              <div style="display:flex;align-items:flex-end;gap:3px;border-bottom:1px solid #d2d6dc;margin-bottom:12px;flex-wrap:wrap;">
+                <sc-for list="{{ pageTabs }}" as="pg" hint-placeholder-count="1">
+                  <div onClick="{{ pg.onSelect }}" style="{{ pg.tabStyle }}">
+                    <span style="{{ pg.numStyle }}">{{ pg.num }}</span>
+                    <span style="font-size:12px;font-weight:600;color:#2b3038;">{{ pg.name }}</span>
+                    <sc-if value="{{ isMultiPage }}" hint-placeholder-val="{{ false }}">
+                      <span onClick="{{ pg.onRename }}" title="名称変更" style="color:#aab0b8;font-size:11px;cursor:pointer;">✎</span>
+                      <span onClick="{{ pg.onDelete }}" title="ページ削除" style="color:#cfa3a3;font-size:13px;cursor:pointer;">×</span>
+                    </sc-if>
+                  </div>
+                </sc-for>
+                <sc-if value="{{ canAddPage }}" hint-placeholder-val="{{ true }}">
+                  <button onClick="{{ onAddPage }}" title="ページを追加" style="border:none;background:transparent;color:#1f6feb;font-size:12px;font-weight:600;padding:7px 11px;cursor:pointer;">＋ ページ追加</button>
+                </sc-if>
+                <span style="margin-left:auto;font-size:10.5px;color:#9aa1aa;font-family:'IBM Plex Mono',monospace;align-self:center;padding-bottom:6px;">{{ pageCount }}枚（タブ切替）</span>
+              </div>
+              <div ref="{{ canvasRef }}" onPointerDown="{{ onCanvasDown }}" onPointerMove="{{ onCanvasMove }}" onPointerUp="{{ onCanvasUp }}" style="{{ canvasStyle }}">
+                <sc-if value="{{ gridOn }}" hint-placeholder-val="{{ true }}"><div style="{{ gridStyle }}"></div></sc-if>
+                <sc-if value="{{ noImage }}" hint-placeholder-val="{{ true }}"><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;"><div style="font-size:11px;color:#9aa1aa;font-family:'IBM Plex Mono',monospace;background:rgba(255,255,255,.7);padding:6px 12px;border-radius:6px;">画像をアップロードしてください</div><div style="font-size:10px;color:#b3b8bf;font-family:'IBM Plex Mono',monospace;">{{ menu.dims }}</div></div></sc-if>
+                <sc-for list="{{ areas }}" as="area" hint-placeholder-count="3"><div style="{{ area.boxStyle }}" onPointerDown="{{ area.onPointerDown }}" onPointerMove="{{ onAreaMove }}" onPointerUp="{{ onAreaUp }}"><span style="{{ area.badgeStyle }}">{{ area.label }}</span><sc-for list="{{ area.handles }}" as="h" hint-placeholder-count="0"><div style="{{ h.style }}" onPointerDown="{{ h.onPointerDown }}" onPointerMove="{{ onResizeMove }}" onPointerUp="{{ onResizeUp }}"></div></sc-for></div></sc-for>
+                <sc-if value="{{ drawingActive }}" hint-placeholder-val="{{ false }}"><div style="{{ drawingStyle }}"></div></sc-if>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;margin-top:12px;"><label style="{{ uploadLabelStyle }}">🖼 画像をアップロード<input type="file" accept="image/*" onChange="{{ onImageUpload }}" disabled="{{ readOnly }}" style="display:none;"></label><sc-if value="{{ hasImage }}" hint-placeholder-val="{{ false }}"><button onClick="{{ onClearImage }}" disabled="{{ readOnly }}" style="background:#fff;border:1px solid #d8dce1;border-radius:7px;padding:8px 12px;font-size:12px;color:#6b7280;">画像を削除</button></sc-if><div style="margin-left:auto;font-size:10.5px;color:#9aa1aa;font-family:'IBM Plex Mono',monospace;text-align:right;line-height:1.5;">推奨: JPG/PNG · 1MB以下<br>「領域を描く」でドラッグ、またはテンプレートを適用</div></div>
+              <div style="margin-top:20px;"><div style="font-size:11px;color:#8a909a;font-weight:500;margin-bottom:9px;">テンプレート</div><div style="display:flex;gap:10px;flex-wrap:wrap;"><sc-for list="{{ templates }}" as="t" hint-placeholder-count="6"><button onClick="{{ t.onApply }}" disabled="{{ readOnly }}" style="{{ t.btnStyle }}"><div style="{{ t.previewStyle }}"><sc-for list="{{ t.cells }}" as="cell" hint-placeholder-count="2"><div style="{{ cell.boxStyle }}"></div></sc-for></div><span style="font-size:10.5px;color:#4b5159;">{{ t.name }}</span></button></sc-for></div></div>
+              <div style="height:30px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="width:332px;flex:none;background:#fff;border-left:1px solid #e3e6ea;display:flex;flex-direction:column;overflow:hidden;">
+          <div style="flex:1;overflow:auto;{{ editAreaOpacity }}">
+            <div style="padding:16px 18px;border-bottom:1px solid #eef0f2;">
+              <div style="font-size:11px;font-weight:700;color:#8a909a;letter-spacing:.04em;text-transform:uppercase;margin-bottom:12px;">メニュー設定</div>
+              <label style="display:block;font-size:11px;color:#6b7280;margin-bottom:5px;">メニュー名(管理用)</label>
+              <input value="{{ menu.name }}" onChange="{{ onNameChange }}" disabled="{{ readOnly }}" style="width:100%;border:1px solid #d8dce1;border-radius:7px;padding:8px 10px;font-size:13px;margin-bottom:12px;">
+              <label style="display:block;font-size:11px;color:#6b7280;margin-bottom:5px;">トークルームメニューのテキスト</label>
+              <input value="{{ menu.chatBarText }}" onChange="{{ onChatBarChange }}" disabled="{{ readOnly }}" maxlength="14" style="width:100%;border:1px solid #d8dce1;border-radius:7px;padding:8px 10px;font-size:13px;margin-bottom:12px;">
+              <label style="display:block;font-size:11px;color:#6b7280;margin-bottom:5px;">表示形式(初期状態)</label>
+              <select value="{{ menu.defaultBehavior }}" onChange="{{ onBehaviorChange }}" disabled="{{ readOnly }}" style="width:100%;border:1px solid #d8dce1;border-radius:7px;padding:8px 10px;font-size:13px;background:#fff;"><option value="shown">メニューを表示</option><option value="collapsed">メニューを折りたたむ</option></select>
+            </div>
+            <div style="padding:16px 18px;border-bottom:1px solid #eef0f2;">
+              <div style="font-size:11px;font-weight:700;color:#8a909a;letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px;">タップ領域 ({{ areaCount }})</div>
+              <sc-if value="{{ hasAreas }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:5px;"><sc-for list="{{ areaRows }}" as="r" hint-placeholder-count="3"><div onClick="{{ r.onSelect }}" style="{{ r.rowStyle }}"><span style="{{ r.numStyle }}">{{ r.num }}</span><div style="min-width:0;flex:1;"><div style="font-size:12px;font-weight:500;color:#2b3038;">{{ r.typeLabel }}</div><div style="font-size:10.5px;color:#9aa1aa;font-family:'IBM Plex Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ r.summary }}</div></div><sc-if value="{{ canEditFlag }}" hint-placeholder-val="{{ true }}"><button onClick="{{ r.onDelete }}" style="background:none;border:none;color:#c2c7cd;font-size:14px;flex:none;padding:2px 4px;">×</button></sc-if></div></sc-for></div></sc-if>
+              <sc-if value="{{ noAreas }}" hint-placeholder-val="{{ false }}"><div style="font-size:11.5px;color:#aeb3ba;text-align:center;padding:14px 0;line-height:1.6;">領域がありません。<br>テンプレート適用か描画で追加</div></sc-if>
+            </div>
+            <sc-if value="{{ hasSelected }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:16px 18px;background:#f8faff;border-bottom:1px solid #eef0f2;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><span style="background:#1f6feb;color:#fff;font-size:11px;font-weight:700;width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;">{{ selectedArea.index }}</span><span style="font-size:11px;font-weight:700;color:#1f6feb;letter-spacing:.04em;text-transform:uppercase;">選択中の領域</span></div>
+              <div style="font-size:10px;color:#9aa1aa;font-family:'IBM Plex Mono',monospace;margin-bottom:8px;">キャンバス基準: 2500 × {{ selectedArea.maxH }} px</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+                <div><label style="font-size:10px;color:#8a909a;">X (px)</label><input type="number" value="{{ selectedArea.xpx }}" onChange="{{ onAreaXpx }}" disabled="{{ readOnly }}" step="1" style="width:100%;border:1px solid #d8dce1;border-radius:6px;padding:6px 8px;font-size:12px;font-family:'IBM Plex Mono',monospace;"></div>
+                <div><label style="font-size:10px;color:#8a909a;">Y (px)</label><input type="number" value="{{ selectedArea.ypx }}" onChange="{{ onAreaYpx }}" disabled="{{ readOnly }}" step="1" style="width:100%;border:1px solid #d8dce1;border-radius:6px;padding:6px 8px;font-size:12px;font-family:'IBM Plex Mono',monospace;"></div>
+                <div><label style="font-size:10px;color:#8a909a;">幅 W (px)</label><input type="number" value="{{ selectedArea.wpx }}" onChange="{{ onAreaWpx }}" disabled="{{ readOnly }}" step="1" style="width:100%;border:1px solid #d8dce1;border-radius:6px;padding:6px 8px;font-size:12px;font-family:'IBM Plex Mono',monospace;"></div>
+                <div><label style="font-size:10px;color:#8a909a;">高さ H (px)</label><input type="number" value="{{ selectedArea.hpx }}" onChange="{{ onAreaHpx }}" disabled="{{ readOnly }}" step="1" style="width:100%;border:1px solid #d8dce1;border-radius:6px;padding:6px 8px;font-size:12px;font-family:'IBM Plex Mono',monospace;"></div>
+              </div>
+              <label style="display:block;font-size:11px;color:#6b7280;margin-bottom:5px;">アクション種別</label>
+              <select value="{{ selectedArea.actionType }}" onChange="{{ onActionType }}" disabled="{{ readOnly }}" style="width:100%;border:1px solid #d8dce1;border-radius:7px;padding:8px 10px;font-size:13px;background:#fff;margin-bottom:12px;"><option value="uri">リンク (URI)</option><option value="message">テキスト送信 (message)</option><option value="postback">ポストバック (postback)</option><option value="richmenuswitch">ページ切替 (richmenuswitch)</option></select>
+              <sc-if value="{{ selectedArea.isUri }}" hint-placeholder-val="{{ true }}">
+                <label style="display:block;font-size:11px;color:#6b7280;margin-bottom:5px;">ラベル(任意)</label><input value="{{ selectedArea.label }}" onChange="{{ onFieldLabel }}" disabled="{{ readOnly }}" placeholder="予約はこちら" style="width:100%;border:1px solid #d8dce1;border-radius:7px;padding:8px 10px;font-size:13px;margin-bottom:10px;">
+                <label style="display:block;font-size:11px;color:#6b7280;margin-bottom:5px;">リンクURL</label><input value="{{ selectedArea.uri }}" onChange="{{ onFieldUri }}" disabled="{{ readOnly }}" placeholder="https://example.com" style="width:100%;border:1px solid #d8dce1;border-radius:7px;padding:8px 10px;font-size:12px;font-family:'IBM Plex Mono',monospace;">
+              </sc-if>
+              <sc-if value="{{ selectedArea.isMessage }}" hint-placeholder-val="{{ false }}"><label style="display:block;font-size:11px;color:#6b7280;margin-bottom:5px;">送信されるテキスト</label><textarea onChange="{{ onFieldText }}" disabled="{{ readOnly }}" rows="3" placeholder="クーポンをください" style="width:100%;border:1px solid #d8dce1;border-radius:7px;padding:8px 10px;font-size:13px;resize:vertical;">{{ selectedArea.text }}</textarea></sc-if>
+              <sc-if value="{{ selectedArea.isPostback }}" hint-placeholder-val="{{ false }}"><label style="display:block;font-size:11px;color:#6b7280;margin-bottom:5px;">postback データ</label><input value="{{ selectedArea.data }}" onChange="{{ onFieldData }}" disabled="{{ readOnly }}" placeholder="action=buy&item=01" style="width:100%;border:1px solid #d8dce1;border-radius:7px;padding:8px 10px;font-size:12px;font-family:'IBM Plex Mono',monospace;margin-bottom:10px;"><label style="display:block;font-size:11px;color:#6b7280;margin-bottom:5px;">表示テキスト(任意)</label><input value="{{ selectedArea.displayText }}" onChange="{{ onFieldDisplay }}" disabled="{{ readOnly }}" placeholder="購入する" style="width:100%;border:1px solid #d8dce1;border-radius:7px;padding:8px 10px;font-size:13px;"></sc-if><sc-if value="{{ selectedArea.isSwitch }}" hint-placeholder-val="{{ false }}"><label style="display:block;font-size:11px;color:#6b7280;margin-bottom:5px;">切り替え先のページ</label><sc-if value="{{ selectedArea.hasSwitchTargets }}" hint-placeholder-val="{{ true }}"><select value="{{ selectedArea.target }}" onChange="{{ onFieldTarget }}" disabled="{{ readOnly }}" style="width:100%;border:1px solid #d8dce1;border-radius:7px;padding:8px 10px;font-size:13px;background:#fff;margin-bottom:10px;"><sc-for list="{{ selectedArea.switchOpts }}" as="o" hint-placeholder-count="1"><option value="{{ o.id }}">{{ o.name }}</option></sc-for></select><label style="display:block;font-size:11px;color:#6b7280;margin-bottom:5px;">ラベル(任意)</label><input value="{{ selectedArea.label }}" onChange="{{ onFieldLabel }}" disabled="{{ readOnly }}" placeholder="次へ" style="width:100%;border:1px solid #d8dce1;border-radius:7px;padding:8px 10px;font-size:13px;"><div style="font-size:10.5px;color:#9aa1aa;margin-top:8px;line-height:1.5;">タップすると別のページに切り替わります（エイリアスを自動生成）。</div></sc-if><sc-if value="{{ selectedArea.noSwitchTargets }}" hint-placeholder-val="{{ false }}"><div style="font-size:11.5px;color:#b7791f;background:#fdf6e3;border:1px solid #f0e2c0;border-radius:7px;padding:9px 11px;line-height:1.5;">切り替え先がありません。先に「＋ページ追加」で別のページを作成してください。</div></sc-if></sc-if>
+            </div>
+            </sc-if>
+            <sc-if value="{{ noSelected }}" hint-placeholder-val="{{ true }}"><div style="padding:22px 18px;font-size:11.5px;color:#aeb3ba;text-align:center;line-height:1.6;">領域を選択するとアクションを<br>設定できます</div></sc-if>
+          </div>
+          <div style="flex:none;border-top:1px solid #eef0f2;padding:12px 16px;display:flex;flex-direction:column;gap:8px;background:#fff;">
+            <div style="display:flex;gap:8px;"><button onClick="{{ onSaveVersion }}" disabled="{{ readOnly }}" style="{{ btnSaveVerStyle }}">⟲ バージョン保存</button><button onClick="{{ onSetDefaultEditor }}" disabled="{{ defDisabledEditor }}" style="{{ btnDefEditorStyle }}">★ デフォルトに</button></div>
+            <div style="font-size:10.5px;color:#aeb3ba;line-height:1.5;">★ デフォルト = 友だち全員に最初から表示されるメニュー（1つだけ指定可）。公開後に設定できます。</div>
+            <div style="display:flex;gap:8px;"><button onClick="{{ onDuplicateEditor }}" style="{{ btnDupEditorStyle }}">複製</button><button onClick="{{ onDeleteEditor }}" disabled="{{ delDisabledEditor }}" style="{{ btnDelEditorStyle }}">削除</button></div>
+          </div>
+        </div>
+        </sc-if>
+
+        <sc-if value="{{ isPreviewView }}" hint-placeholder-val="{{ false }}">
+        <div style="flex:1;min-width:0;display:flex;align-items:center;justify-content:center;background:#dfe3e8;overflow:auto;padding:30px;">
+          <div style="width:340px;flex:none;background:#000;border-radius:38px;padding:11px;box-shadow:0 24px 60px rgba(0,0,0,.32);">
+            <div style="background:#8cabd9;border-radius:28px;overflow:hidden;height:660px;display:flex;flex-direction:column;">
+              <div style="background:#6f97cf;height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;color:#fff;font-size:11px;font-weight:600;font-family:'IBM Plex Mono',monospace;flex:none;"><span>9:41</span><span>● ● ● ▮</span></div>
+              <div style="background:#fff;height:50px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid #eee;flex:none;"><span style="color:#888;font-size:18px;">‹</span><div style="width:30px;height:30px;border-radius:50%;background:#06c755;flex:none;"></div><div style="font-weight:700;font-size:13px;">わくわくカフェ</div><div style="margin-left:auto;color:#aaa;font-size:16px;">☰</div></div>
+              <div style="flex:1;background:#8cabd9;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:hidden;"><div style="align-self:center;background:rgba(0,0,0,.18);color:#fff;font-size:10px;padding:3px 12px;border-radius:12px;">本日</div><div style="display:flex;gap:8px;align-items:flex-end;"><div style="width:26px;height:26px;border-radius:50%;background:#06c755;flex:none;"></div><div style="background:#fff;border-radius:4px 14px 14px 14px;padding:9px 12px;font-size:12px;max-width:200px;">いらっしゃいませ！下のメニューからどうぞ😊</div></div></div>
+              <div style="background:#fff;flex:none;"><sc-if value="{{ previewMultiPage }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:5px;padding:7px 10px;background:#fafbfc;border-top:1px solid #eee;overflow-x:auto;"><sc-for list="{{ previewTabs }}" as="pt" hint-placeholder-count="2"><button onClick="{{ pt.onClick }}" style="{{ pt.style }}">{{ pt.name }}</button></sc-for></div></sc-if><div style="{{ previewCanvasStyle }}"><sc-for list="{{ previewAreas }}" as="pa" hint-placeholder-count="3"><div style="{{ pa.boxStyle }}" onClick="{{ pa.onClick }}"><span style="{{ pa.labelStyle }}">{{ pa.label }}</span></div></sc-for><sc-if value="{{ previewNoImage }}" hint-placeholder-val="{{ true }}"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;color:#9aa1aa;font-family:'IBM Plex Mono',monospace;pointer-events:none;">画像未設定</div></sc-if></div><div style="height:40px;display:flex;align-items:center;justify-content:center;border-top:1px solid #eee;gap:7px;background:#fff;"><span style="color:#888;font-size:13px;">▾</span><span style="font-size:12px;font-weight:500;color:#444;">{{ menu.chatBarText }}</span></div></div>
+            </div>
+          </div>
+          <div style="margin-left:30px;width:240px;flex:none;background:#fff;border:1px solid #e3e6ea;border-radius:11px;padding:16px;align-self:flex-start;">
+            <div style="font-size:11px;font-weight:700;color:#8a909a;text-transform:uppercase;letter-spacing:.04em;margin-bottom:12px;">プレビュー情報</div>
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+              <div><div style="color:#9aa1aa;font-size:10.5px;">メニュー名</div><div style="font-weight:500;margin-top:2px;">{{ menu.name }}</div></div>
+              <div><div style="color:#9aa1aa;font-size:10.5px;">最終編集者</div><div style="display:flex;align-items:center;gap:7px;margin-top:4px;"><span style="{{ menu.editorAvatar }}">{{ menu.editorInitials }}</span><span style="font-weight:500;">{{ menu.editorName }}</span></div></div>
+              <div><div style="color:#9aa1aa;font-size:10.5px;">サイズ</div><div style="font-weight:500;margin-top:2px;font-family:'IBM Plex Mono',monospace;font-size:11px;">{{ menu.dims }}</div></div>
+              <div><div style="color:#9aa1aa;font-size:10.5px;">タップ領域</div><div style="font-weight:500;margin-top:2px;">{{ areaCount }} 個</div></div>
+              <div><div style="color:#9aa1aa;font-size:10.5px;">状態</div><div style="margin-top:4px;"><span style="{{ menu.statusStyle }}">{{ menu.statusLabel }}</span></div></div>
+            </div>
+          </div>
+        </div>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ apiModalOpen }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ onCloseApi }}" style="position:fixed;inset:0;background:rgba(20,23,28,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;">
+          <div onClick="{{ stop }}" style="background:#fff;width:560px;max-height:86vh;display:flex;flex-direction:column;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;">
+            <div style="padding:18px 22px;border-bottom:1px solid #eef0f2;display:flex;align-items:center;justify-content:space-between;">
+              <div><div style="font-weight:700;font-size:16px;">LINE Messaging API 連携</div><div style="font-size:12px;color:#6b7280;margin-top:2px;">このメニューを登録・更新・削除するための情報</div></div>
+              <button onClick="{{ onCloseApi }}" style="background:#f2f4f6;border:none;border-radius:7px;width:30px;height:30px;font-size:16px;color:#6b7280;">×</button>
+            </div>
+            <div style="flex:1;overflow:auto;padding:18px 22px;">
+              <div style="display:flex;gap:8px;margin-bottom:16px;">
+                <div style="flex:1;background:#eef4ff;border:1px solid #d4e2fb;border-radius:9px;padding:10px 12px;"><div style="font-size:11px;font-weight:700;color:#1f6feb;">① 登録 (create)</div><div style="font-size:10.5px;color:#5a6472;margin-top:3px;line-height:1.5;">POST /v2/bot/richmenu → 画像アップロード</div></div>
+                <div style="flex:1;background:#f3f0ff;border:1px solid #ddd4fb;border-radius:9px;padding:10px 12px;"><div style="font-size:11px;font-weight:700;color:#7048e8;">② 更新 (replace)</div><div style="font-size:10.5px;color:#5a6472;margin-top:3px;line-height:1.5;">旧メニューを削除し再登録（alias切替）</div></div>
+                <div style="flex:1;background:#fdeef0;border:1px solid #f6d4d9;border-radius:9px;padding:10px 12px;"><div style="font-size:11px;font-weight:700;color:#d6453c;">③ 削除 (delete)</div><div style="font-size:10.5px;color:#5a6472;margin-top:3px;line-height:1.5;">DELETE /v2/bot/richmenu/&#123;id&#125;</div></div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <div style="font-size:12px;font-weight:700;color:#2b3038;">createRichMenu リクエストボディ</div>
+                <button onClick="{{ onCopyPayload }}" style="background:#1f6feb;color:#fff;border:none;border-radius:7px;padding:6px 13px;font-size:12px;font-weight:600;">JSONをコピー</button>
+              </div>
+              <pre style="margin:0;background:#14171c;color:#e7eaee;border-radius:9px;padding:14px 16px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;line-height:1.55;overflow:auto;max-height:300px;white-space:pre;">{{ payloadJson }}</pre>
+              <div style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <div style="font-size:12px;font-weight:700;color:#2b3038;">画像</div>
+                <sc-if value="{{ hasImage }}" hint-placeholder-val="{{ false }}"><button onClick="{{ onDownloadImage }}" style="background:#fff;border:1px solid #d8dce1;border-radius:7px;padding:6px 13px;font-size:12px;font-weight:600;color:#4b5159;">画像をダウンロード</button></sc-if>
+              </div>
+              <div style="font-size:11.5px;color:#6b7280;line-height:1.6;background:#f8f9fb;border:1px solid #eef0f2;border-radius:9px;padding:11px 13px;">{{ imageNote }}</div>
+              <div style="margin-top:16px;background:#fdf6e3;border:1px solid #f0e2c0;border-radius:9px;padding:11px 13px;font-size:11.5px;color:#8a6314;line-height:1.6;">⚠ ブラウザから直接 api.line.me は呼べません（CORS・トークン秘匿のため）。上のJSONをコピーして、サーバー側 / Python（createRichMenu）に渡して実行してください。チャネルアクセストークンはこの画面やフロントに保存しないでください。</div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ reviewModalOpen }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ onCloseReview }}" style="position:fixed;inset:0;background:rgba(20,23,28,.4);z-index:50;display:flex;align-items:center;justify-content:center;">
+          <div onClick="{{ stop }}" style="background:#fff;width:420px;border-radius:14px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3);">
+            <div style="font-weight:700;font-size:16px;margin-bottom:4px;">差し戻し（修正を依頼）</div>
+            <div style="font-size:12px;color:#6b7280;margin-bottom:14px;">研修中メンバーに修正してほしい点を伝えます。</div>
+            <textarea ref="{{ reviewInputRef }}" rows="4" placeholder="例: 画像の文字が小さいので調整をお願いします" style="width:100%;border:1px solid #d8dce1;border-radius:9px;padding:10px 12px;font-size:13px;resize:vertical;margin-bottom:16px;"></textarea>
+            <div style="display:flex;gap:10px;justify-content:flex-end;"><button onClick="{{ onCloseReview }}" style="background:#fff;border:1px solid #d8dce1;border-radius:8px;padding:9px 16px;font-size:13px;color:#4b5159;">キャンセル</button><button onClick="{{ onSubmitChanges }}" style="background:#d6453c;color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:700;">差し戻す</button></div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ versionsOpen }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ onCloseVersions }}" style="position:fixed;inset:0;background:rgba(20,23,28,.32);z-index:40;"></div>
+        <div style="position:fixed;top:0;right:0;bottom:0;width:380px;background:#fff;z-index:41;box-shadow:-8px 0 30px rgba(0,0,0,.15);display:flex;flex-direction:column;">
+          <div style="padding:16px 20px 0;display:flex;align-items:center;justify-content:space-between;"><div style="font-weight:700;font-size:15px;">変更履歴</div><button onClick="{{ onCloseVersions }}" style="background:#f2f4f6;border:none;border-radius:7px;width:30px;height:30px;font-size:16px;color:#6b7280;">×</button></div>
+          <div style="padding:12px 20px 0;display:flex;gap:4px;"><button onClick="{{ onDrawerVersions }}" style="{{ drawerVerTabStyle }}">バージョン</button><button onClick="{{ onDrawerActivity }}" style="{{ drawerActTabStyle }}">アクティビティ</button></div>
+          <div style="height:1px;background:#eef0f2;margin-top:10px;"></div>
+          <sc-if value="{{ drawerVersionsView }}" hint-placeholder-val="{{ true }}">
+            <div style="padding:14px 16px;border-bottom:1px solid #eef0f2;"><button onClick="{{ onSaveVersion }}" disabled="{{ readOnly }}" style="{{ drawerSaveBtnStyle }}">+ 現在の状態を保存</button></div>
+            <div style="flex:1;overflow:auto;padding:14px 16px;"><sc-for list="{{ versions }}" as="v" hint-placeholder-count="3"><div style="display:flex;gap:12px;padding-bottom:16px;"><div style="display:flex;flex-direction:column;align-items:center;flex:none;"><div style="{{ v.dotStyle }}"></div><div style="width:2px;flex:1;background:#eaedf0;margin-top:4px;"></div></div><div style="flex:1;background:#f8f9fb;border:1px solid #eef0f2;border-radius:9px;padding:11px 13px;"><div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-weight:700;font-size:12.5px;">{{ v.label }}</span><sc-if value="{{ v.isCurrent }}" hint-placeholder-val="{{ false }}"><span style="background:#15a05a;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;">現在</span></sc-if></div><div style="font-size:11px;color:#6b7280;margin-top:3px;">{{ v.note }}</div><div style="display:flex;align-items:center;gap:6px;margin-top:7px;"><span style="{{ v.authorAvatar }}">{{ v.authorInitials }}</span><span style="font-size:10px;color:#aeb3ba;font-family:'IBM Plex Mono',monospace;">{{ v.authorName }} · {{ v.when }}</span></div><sc-if value="{{ v.canRestore }}" hint-placeholder-val="{{ true }}"><button onClick="{{ v.onRestore }}" disabled="{{ readOnly }}" style="margin-top:9px;background:#fff;border:1px solid #d8dce1;border-radius:6px;padding:6px 12px;font-size:11.5px;font-weight:600;color:#1f6feb;">この状態に復元</button></sc-if></div></div></sc-for></div>
+          </sc-if>
+          <sc-if value="{{ drawerActivityView }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;overflow:auto;padding:16px;"><sc-for list="{{ activity }}" as="a" hint-placeholder-count="4"><div style="display:flex;gap:10px;padding-bottom:15px;"><span style="{{ a.avatarStyle }}">{{ a.initials }}</span><div style="flex:1;min-width:0;"><div style="font-size:12.5px;color:#2b3038;"><b>{{ a.who }}</b> {{ a.text }}</div><div style="font-size:10px;color:#aeb3ba;font-family:'IBM Plex Mono',monospace;margin-top:2px;">{{ a.when }}</div></div></div></sc-for></div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </div>
+    </sc-if>
+
+    <!-- ACTIVITY -->
+    <sc-if value="{{ isActivity }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
+      <header style="padding:18px 26px 16px;background:#fff;border-bottom:1px solid #e3e6ea;flex:none;"><div style="font-size:11px;color:#9aa1aa;font-family:'IBM Plex Mono',monospace;">わくわくカフェ / アクティビティ</div><h1 style="margin:4px 0 0;font-size:20px;font-weight:700;">アクティビティ</h1><div style="font-size:12px;color:#6b7280;margin-top:4px;">チーム全体の操作ログ</div></header>
+      <div style="flex:1;overflow:auto;padding:22px 26px;">
+        <div style="max-width:720px;background:#fff;border:1px solid #e3e6ea;border-radius:11px;padding:8px 18px;">
+          <sc-for list="{{ feed }}" as="f" hint-placeholder-count="6">
+            <div style="display:flex;gap:12px;padding:13px 0;border-bottom:1px solid #f0f2f4;align-items:center;">
+              <span style="{{ f.avatarStyle }}">{{ f.initials }}</span>
+              <div style="flex:1;min-width:0;"><div style="font-size:13px;color:#2b3038;"><b>{{ f.who }}</b> が「<b>{{ f.menuName }}</b>」{{ f.text }}</div></div>
+              <div style="font-size:11px;color:#aeb3ba;font-family:'IBM Plex Mono',monospace;flex:none;">{{ f.when }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- SETTINGS -->
+    <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
+      <header style="padding:18px 26px 16px;background:#fff;border-bottom:1px solid #e3e6ea;flex:none;"><div style="font-size:11px;color:#9aa1aa;font-family:'IBM Plex Mono',monospace;">わくわくカフェ / 設定</div><h1 style="margin:4px 0 0;font-size:20px;font-weight:700;">設定</h1></header>
+      <div style="flex:1;overflow:auto;padding:22px 26px;">
+        <div style="max-width:720px;">
+          <div style="background:#fff;border:1px solid #e3e6ea;border-radius:11px;padding:18px 20px;margin-bottom:18px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;"><div style="font-size:13px;font-weight:700;">APIプロキシ（全店舗共通）</div><span style="{{ apiStatusStyle }}">{{ apiStatusLabel }}</span></div>
+            <div style="font-size:12px;color:#6b7280;margin-bottom:14px;line-height:1.6;">プロキシURLは全店舗共通です。<b>各店舗のチャネルアクセストークンは「店舗一覧」の各店舗カードで設定します。</b>設定は管理者のみ。</div>
+            <label style="display:block;font-size:11px;color:#6b7280;margin-bottom:5px;">APIプロキシURL（必須）</label>
+            <input value="{{ apiProxy }}" onChange="{{ onProxyChange }}" disabled="{{ apiCfgLocked }}" placeholder="https://your-proxy.example" style="width:100%;border:1px solid #d8dce1;border-radius:8px;padding:9px 11px;font-size:12px;font-family:'IBM Plex Mono',monospace;margin-bottom:6px;">
+            <div style="font-size:10.5px;color:#9aa1aa;line-height:1.6;margin-bottom:14px;">※ ブラウザから <span style="font-family:'IBM Plex Mono',monospace;">api.line.me</span> を直接呼べないため中継サーバー(プロキシ)経由で実行します。プロキシは受け取ったトークンをそのまま転送するだけなので、サーバー側にトークンを保存する必要はありません。各店舗のトークンはこのブラウザにのみ保存されます。</div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button onClick="{{ onCopyProxyCode }}" style="background:#fff;border:1px solid #d8dce1;border-radius:8px;padding:9px 14px;font-size:12.5px;font-weight:600;color:#4b5159;">プロキシのコードをコピー</button>
+            </div>
+            <sc-if value="{{ apiCfgLocked }}" hint-placeholder-val="{{ false }}"><div style="font-size:11px;color:#b7791f;margin-top:10px;">管理者のみ設定できます。</div></sc-if>
+          </div>
+          <div style="background:#fff;border:1px solid #e3e6ea;border-radius:11px;padding:18px 20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;"><div style="font-size:13px;font-weight:700;">メンバーと権限</div><sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;color:#1f6feb;">管理者は権限を変更できます</span></sc-if></div>
+            <div style="font-size:12px;color:#6b7280;margin-bottom:14px;">通常メンバー=作成・編集・公開 / 研修中=公開は承認制 / 管理者=承認・差し戻し・ロック解除</div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <sc-for list="{{ settingsMembers }}" as="sm" hint-placeholder-count="4">
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid #eef0f2;border-radius:9px;{{ sm.rowOpacity }}">
+                  <span style="{{ sm.avatarStyle }}">{{ sm.initials }}</span>
+                  <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;">{{ sm.name }} <sc-if value="{{ sm.isMe }}" hint-placeholder-val="{{ false }}"><span style="font-size:9.5px;color:#1f6feb;font-weight:700;">あなた</span></sc-if><span style="{{ sm.statusStyle }}">{{ sm.statusLabel }}</span></div><div style="font-size:11px;color:#9aa1aa;font-family:'IBM Plex Mono',monospace;">{{ sm.email }}</div></div>
+                  <sc-if value="{{ sm.canEditRole }}" hint-placeholder-val="{{ false }}"><select value="{{ sm.role }}" onChange="{{ sm.onChangeRole }}" style="border:1px solid #d8dce1;border-radius:7px;padding:6px 9px;font-size:12px;background:#fff;"><option value="member">通常メンバー</option><option value="trainee">研修中メンバー</option><option value="admin">管理者</option></select></sc-if>
+                  <sc-if value="{{ sm.lockRole }}" hint-placeholder-val="{{ true }}"><span style="{{ sm.roleBadge }}">{{ sm.roleLabel }}</span></sc-if>
+                  <sc-if value="{{ sm.canManage }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;gap:6px;flex:none;">
+                      <button onClick="{{ sm.onSuspend }}" title="{{ sm.suspendLabel }}" style="background:#fff;border:1px solid #e6c89a;border-radius:7px;padding:6px 11px;font-size:11.5px;font-weight:600;color:#b7791f;">{{ sm.suspendLabel }}</button>
+                      <button onClick="{{ sm.onDelete }}" title="削除" style="background:#fff;border:1px solid #f0d4d4;border-radius:7px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;color:#dc4b4b;font-size:14px;">🗑</button>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+  </main>
+</div>
+</sc-if>
+
+<sc-if value="{{ toastShow }}" hint-placeholder-val="{{ false }}"><div style="{{ toastStyle }}">{{ toastMsg }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;snapToGrid&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;gridGuide&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;newMenuSize&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;large&quot;,&quot;small&quot;],&quot;default&quot;:&quot;large&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    this.state = {
+      view:'stores', editorView:'edit', editingId:null, selectedAreaId:null,
+      mode:'select', drawing:null, toast:null, versionsOpen:false, drawerTab:'versions',
+      filter:'all', currentUserId:null, authView:'login', loginError:'', userMenuOpen:false, reviewModalOpen:false, apiModalOpen:false,
+      apiProxy:this.ls('rms_proxy'), apiStatus:'idle', apiStatusMsg:'', storeStatus:{}, currentStoreId:null,
+      members:this.seedMembers(), menus:this.seedMenus(), stores:this.seedStores(),
+    };
+    this.canvasEl=null; this.drag=null; this.drawStart=null;
+  }
+  uid(p){ return (p||'id')+'_'+Math.random().toString(36).slice(2,7); }
+  now(){ const d=new Date(); const p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+  shortDate(s){ return s? s.slice(5) : ''; }
+  grid(rows,cols){ const out=[],w=100/cols,h=100/rows; for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)out.push({x:c*w,y:r*h,w,h}); return out; }
+  seedMembers(){ return [
+    {id:'u_yamada',name:'山田 健',initials:'山',color:'#1f6feb',role:'admin',email:'yamada@wakuwaku.example',password:'demo',status:'active'},
+    {id:'u_tanaka',name:'田中 彩',initials:'田',color:'#0e9f6e',role:'member',email:'tanaka@wakuwaku.example',password:'demo',status:'active'},
+    {id:'u_sato',name:'佐藤 翔',initials:'佐',color:'#e8590c',role:'trainee',email:'sato@wakuwaku.example',password:'demo',status:'active'},
+    {id:'u_suzuki',name:'鈴木 玲',initials:'鈴',color:'#7048e8',role:'member',email:'suzuki@wakuwaku.example',password:'demo',status:'active'},
+  ]; }
+  member(id){ return this.state.members.find(m=>m.id===id)||{name:'—',initials:'?',color:'#9aa1aa',role:'member'}; }
+  seedStores(){ return [
+    {id:'st_sby',name:'渋谷店',lineId:'@wakuwaku-sby',token:this.ls('rms_token_st_sby')},
+    {id:'st_umd',name:'梅田店',lineId:'@wakuwaku-umd',token:this.ls('rms_token_st_umd')},
+    {id:'st_hkt',name:'福岡店',lineId:'@wakuwaku-hkt',token:this.ls('rms_token_st_hkt')},
+  ]; }
+  store(id){ return this.state.stores.find(s=>s.id===id)||{name:'—',lineId:'',token:''}; }
+  currentStore(){ return this.state.stores.find(s=>s.id===this.state.currentStoreId)||null; }
+  enterStore(id){ this.setState({currentStoreId:id,view:'dashboard',filter:'all'}); }
+  setStoreToken(id,v){ this.setLs('rms_token_'+id,v); this.setState(s=>({stores:s.stores.map(x=>x.id===id?{...x,token:v}:x),storeStatus:Object.assign({},s.storeStatus,{[id]:null})})); }
+  setStoreName(id,v){ this.setState(s=>({stores:s.stores.map(x=>x.id===id?{...x,name:v||'(名称未設定)'}:x)})); }
+  setStoreLineId(id,v){ this.setState(s=>({stores:s.stores.map(x=>x.id===id?{...x,lineId:v}:x)})); }
+  renameStore(id){ const st=this.store(id); const v=window.prompt('店舗名を入力',st.name); if(v!==null&&v.trim()){ this.setStoreName(id,v.trim()); this.showToast('店舗名を変更しました'); } }
+  addStore(){ const st={id:this.uid('st'),name:'新規店舗',lineId:'@',token:''}; this.setState(s=>({stores:[...s.stores,st]})); this.showToast('店舗を追加しました'); }
+  me(){ return this.member(this.state.currentUserId); }
+  roleLabel(r){ return r==='admin'?'管理者':r==='trainee'?'研修中メンバー':'通常メンバー'; }
+  navStyle(active){ return active?'display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:7px;font-weight:500;background:#1f6feb;color:#fff;cursor:pointer;':'display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:7px;font-weight:500;color:#c4cad2;cursor:pointer;'; }
+  roleBadgeStyle(r){ const c=r==='admin'?['#eef4ff','#1f6feb']:r==='trainee'?['#fbf2e0','#b7791f']:['#e3f2ee','#0e8a6e']; return 'font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:5px;white-space:nowrap;background:'+c[0]+';color:'+c[1]+';'; }
+  templateDefs(size){
+    if(size==='small') return [{id:'s1',name:'全面',geo:[{x:0,y:0,w:100,h:100}]},{id:'s2',name:'2分割',geo:this.grid(1,2)},{id:'s3',name:'3分割',geo:this.grid(1,3)}];
+    return [{id:'l1',name:'全面',geo:[{x:0,y:0,w:100,h:100}]},{id:'l2',name:'2分割',geo:this.grid(1,2)},{id:'l3',name:'3分割',geo:this.grid(1,3)},{id:'l4',name:'4分割',geo:this.grid(2,2)},{id:'l6',name:'6分割',geo:this.grid(2,3)},{id:'la',name:'上1・下2',geo:[{x:0,y:0,w:100,h:50},{x:0,y:50,w:50,h:50},{x:50,y:50,w:50,h:50}]},{id:'lb',name:'上2・下1',geo:[{x:0,y:0,w:50,h:50},{x:50,y:0,w:50,h:50},{x:0,y:50,w:100,h:50}]}];
+  }
+  mkArea(g,action){ return {id:this.uid('ar'),x:g.x,y:g.y,w:g.w,h:g.h,action:action||{type:'message',text:''}}; }
+  seedMenus(){
+    const a1=[{type:'uri',label:'予約する',uri:'https://wakuwaku.example/reserve'},{type:'uri',label:'メニュー',uri:'https://wakuwaku.example/menu'},{type:'uri',label:'店舗情報',uri:'https://wakuwaku.example/shop'},{type:'message',text:'クーポンください'},{type:'postback',data:'action=faq',displayText:'よくある質問'},{type:'uri',label:'電話',uri:'tel:0312345678'}];
+    const m1={id:'rm_01',storeId:'st_sby',name:'通常メニュー(6分割)',size:'large',status:'published',changesRequested:false,reviewComment:'',reviewBy:null,isDefault:true,chatBarText:'メニュー',defaultBehavior:'shown',richMenuId:'richmenu-8f3a21c0d4e9',image:null,lockedBy:null,updatedAt:'2026/06/18 14:32',updatedById:'u_tanaka',activePageId:'pg_1a',pages:[{id:'pg_1a',name:'メイン',image:null,areas:this.grid(2,3).map((g,i)=>this.mkArea(g, i===5?{type:'richmenuswitch',label:'サブメニューへ',target:'pg_1b'}:a1[i]))},{id:'pg_1b',name:'サブ',image:null,areas:this.grid(1,2).map((g,i)=>this.mkArea(g,[{type:'uri',label:'お問い合わせ',uri:'https://wakuwaku.example/contact'},{type:'richmenuswitch',label:'メインに戻る',target:'pg_1a'}][i]))}],
+      versions:[{id:'v3',label:'v3 — 公開中',note:'電話導線を追加',when:'06/18 14:32',areaCount:6,current:true,userId:'u_tanaka'},{id:'v2',label:'v2',note:'クーポン文言を変更',when:'06/10 09:15',areaCount:6,userId:'u_tanaka'},{id:'v1',label:'v1 — 初版',note:'初回作成',when:'05/28 18:40',areaCount:6,userId:'u_sato'}],
+      activity:[{id:'a1',userId:'u_tanaka',text:'をLINEへ公開しました',when:'06/18 14:33'},{id:'a2',userId:'u_tanaka',text:'を編集しました',when:'06/18 14:30'}]};
+    const m2={id:'rm_02',storeId:'st_sby',name:'夏キャンペーン(3分割)',size:'large',status:'in_review',changesRequested:false,reviewComment:'',reviewBy:null,isDefault:false,chatBarText:'キャンペーン',defaultBehavior:'shown',richMenuId:'未発行',image:null,lockedBy:'u_sato',updatedAt:'2026/06/17 11:08',updatedById:'u_sato',activePageId:'pg_2a',pages:[{id:'pg_2a',name:'ページ1',image:null,areas:this.grid(1,3).map((g,i)=>this.mkArea(g,[{type:'uri',label:'特設ページ',uri:'https://wakuwaku.example/summer'},{type:'message',text:'エントリー'},{type:'postback',data:'action=share',displayText:'シェア'}][i]))}],
+      versions:[{id:'v1',label:'v1 — 下書き',note:'初回作成',when:'06/17 11:08',areaCount:3,current:true,userId:'u_sato'}],
+      activity:[{id:'a1',userId:'u_sato',text:'が公開を申請しました',when:'06/17 11:10'},{id:'a2',userId:'u_sato',text:'がメニューを作成しました',when:'06/17 10:40'}]};
+    const m3={id:'rm_03',storeId:'st_umd',name:'予約導線(小・2分割)',size:'small',status:'published',changesRequested:false,reviewComment:'',reviewBy:null,isDefault:false,chatBarText:'予約',defaultBehavior:'collapsed',richMenuId:'richmenu-21b7e0a9f1c2',image:null,lockedBy:null,updatedAt:'2026/06/12 16:50',updatedById:'u_suzuki',activePageId:'pg_3a',pages:[{id:'pg_3a',name:'ページ1',image:null,areas:this.grid(1,2).map((g,i)=>this.mkArea(g,[{type:'uri',label:'WEB予約',uri:'https://wakuwaku.example/book'},{type:'message',text:'電話で予約'}][i]))}],
+      versions:[{id:'v2',label:'v2 — 公開中',note:'文言調整',when:'06/12 16:50',areaCount:2,current:true,userId:'u_suzuki'},{id:'v1',label:'v1',note:'初回作成',when:'06/01 10:00',areaCount:2,userId:'u_suzuki'}],
+      activity:[{id:'a1',userId:'u_suzuki',text:'をLINEへ公開しました',when:'06/12 16:52'}]};
+    const m4={id:'rm_04',storeId:'st_hkt',name:'友だち追加直後',size:'large',status:'draft',changesRequested:true,reviewComment:'画像の文字が小さいので調整をお願いします。1枠目はメッセージではなくURIにしてください。',reviewBy:'u_yamada',isDefault:false,chatBarText:'メニュー',defaultBehavior:'shown',richMenuId:'未発行',image:null,lockedBy:null,updatedAt:'2026/06/15 13:22',updatedById:'u_sato',activePageId:'pg_4a',pages:[{id:'pg_4a',name:'ページ1',image:null,areas:this.grid(2,2).map((g,i)=>this.mkArea(g,[{type:'message',text:'はじめての方へ'},{type:'uri',label:'クーポン',uri:'https://wakuwaku.example/welcome'},{type:'uri',label:'メニュー',uri:'https://wakuwaku.example/menu'},{type:'postback',data:'action=survey',displayText:'アンケート'}][i]))}],
+      versions:[{id:'v1',label:'v1 — 下書き',note:'初回作成',when:'06/15 13:22',areaCount:4,current:true,userId:'u_sato'}],
+      activity:[{id:'a1',userId:'u_yamada',text:'が差し戻しました',when:'06/15 13:25'},{id:'a2',userId:'u_sato',text:'が公開を申請しました',when:'06/15 12:00'},{id:'a3',userId:'u_sato',text:'がメニューを作成しました',when:'06/14 17:30'}]};
+    return [m1,m2,m3,m4];
+  }
+  editing(){ return this.state.menus.find(m=>m.id===this.state.editingId); }
+  AP(m){ return (m.pages&&(m.pages.find(p=>p.id===m.activePageId)||m.pages[0]))||{id:null,name:'',areas:[],image:null}; }
+  pageIndex(m,pid){ return (m.pages||[]).findIndex(p=>p.id===(pid||m.activePageId)); }
+  aliasId(m,pid){ const i=this.pageIndex(m,pid); return (m.id+'-p'+(i+1)).replace(/_/g,'-').toLowerCase(); }
+  mapAP(x,fn){ const pid=x.activePageId||(x.pages[0]&&x.pages[0].id); return {...x,pages:x.pages.map(p=>p.id===pid?fn(p):p)}; }
+  mkPage(name,image,areas){ return {id:this.uid('pg'),name:name||'ページ',image:image||null,areas:areas||[]}; }
+  clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+  snap(v){ const on=this.props.snapToGrid??false; return on?Math.round(v):Math.round(v*100)/100; }
+  fit(v,dim){ const on=this.props.snapToGrid??false; const px=v/100*dim; return (on?Math.round(px/25)*25:Math.round(px))/dim*100; }
+  fitX(v){ return this.fit(v,2500); }
+  fitY(v){ const m=this.editing(); return this.fit(v,(m&&m.size==='small')?843:1686); }
+  sig(arr){ return arr.map(a=>[a.x,a.y,a.w,a.h].map(n=>Math.round(n)).join('/')).join('|'); }
+  showToast(msg,kind){ clearTimeout(this._t); this.setState({toast:{msg,kind:kind||'ok'}}); this._t=setTimeout(()=>this.setState({toast:null}),2600); }
+  isReadOnly(){ const m=this.editing(); if(!m) return true; if(m.lockedBy && m.lockedBy!==this.state.currentUserId) return true; return false; }
+
+  // auth
+  login(){ const em=((this.loginEmail&&this.loginEmail.value)||'').trim().toLowerCase(); const pw=(this.loginPw&&this.loginPw.value)||''; const mb=this.state.members.find(x=>x.email.toLowerCase()===em); if(!mb||mb.password!==pw){ this.setState({loginError:'メールアドレスまたはパスワードが正しくありません'}); return; } if(mb.status==='suspended'){ this.setState({loginError:'このアカウントは停止されています。管理者にお問い合わせください'}); return; } this.setState({currentUserId:mb.id,loginError:'',view:'stores'}); this.showToast(mb.name+' でログインしました'); }
+  quickLogin(id){ const mb=this.member(id); if(mb.status==='suspended'){ this.setState({loginError:'このアカウントは停止されています。管理者にお問い合わせください'}); return; } this.setState({currentUserId:id,loginError:'',view:'stores'}); this.showToast(mb.name+' でログインしました'); }
+  register(){ const name=((this.regName&&this.regName.value)||'').trim(); const em=((this.regEmail&&this.regEmail.value)||'').trim(); const pw=(this.regPw&&this.regPw.value)||''; const role=(this.regRole&&this.regRole.value)||'member'; if(!name||!em||!pw){ this.setState({loginError:'すべての項目を入力してください'}); return; } if(this.state.members.some(x=>x.email.toLowerCase()===em.toLowerCase())){ this.setState({loginError:'このメールアドレスは既に登録されています'}); return; } const palette=['#1f6feb','#0e9f6e','#e8590c','#7048e8','#d6453c','#0b7285','#9c36b5']; const mb={id:this.uid('u'),name,initials:(name.trim()[0]||'?'),color:palette[this.state.members.length%palette.length],role,email:em,password:pw}; this.setState(s=>({members:[...s.members,mb],currentUserId:mb.id,loginError:'',authView:'login',view:'dashboard'})); this.showToast('アカウントを作成しました'); }
+  logout(){ this.setState(s=>({currentUserId:null,authView:'login',view:'dashboard',userMenuOpen:false,editingId:null,menus:s.menus.map(m=>m.lockedBy===s.currentUserId?{...m,lockedBy:null}:m)})); }
+
+  logAct(menuId,text){ const e={id:this.uid('a'),userId:this.state.currentUserId,text,when:this.now().slice(5)}; this.setState(s=>({menus:s.menus.map(m=>m.id===menuId?{...m,activity:[e,...(m.activity||[])]}:m)})); }
+  patchMenu(id,patch,opts){ const noStamp=opts&&opts.noStamp; this.setState(s=>({menus:s.menus.map(m=>m.id===id?{...m,...patch,...(noStamp?{}:{updatedAt:this.now(),updatedById:s.currentUserId})}:m)})); }
+  invalidate(m){ if(m.status==='in_review'||m.status==='published'){ return {status:'draft',changesRequested:false}; } return {}; }
+  updateMenu(patch){ if(this.isReadOnly()) return; const m=this.editing(); this.patchMenu(m.id,{...patch,...this.invalidate(m)}); }
+  updateArea(id,patch){ if(this.isReadOnly()) return; const m=this.editing(); this.setState(s=>({menus:s.menus.map(x=>x.id!==m.id?x:{...this.mapAP(x,p=>({...p,areas:p.areas.map(a=>a.id===id?{...a,...patch}:a)})),updatedAt:this.now(),updatedById:s.currentUserId,...this.invalidate(x)})})); }
+  updateAction(id,patch){ if(this.isReadOnly()) return; const m=this.editing(); this.setState(s=>({menus:s.menus.map(x=>x.id!==m.id?x:{...this.mapAP(x,p=>({...p,areas:p.areas.map(a=>a.id===id?{...a,action:{...a.action,...patch}}:a)})),updatedAt:this.now(),updatedById:s.currentUserId,...this.invalidate(x)})})); }
+  addArea(g){ if(this.isReadOnly()) return; const a=this.mkArea(g); const m=this.editing(); this.setState(s=>({menus:s.menus.map(x=>x.id!==m.id?x:{...this.mapAP(x,p=>({...p,areas:[...p.areas,a]})),updatedAt:this.now(),updatedById:s.currentUserId,...this.invalidate(x)}),selectedAreaId:a.id})); }
+  applyTemplate(geo){ if(this.isReadOnly()) return; const areas=geo.map(g=>this.mkArea({x:g.x,y:g.y,w:g.w,h:g.h})); const m=this.editing(); this.setState(s=>({menus:s.menus.map(x=>x.id!==m.id?x:{...this.mapAP(x,p=>({...p,areas})),updatedAt:this.now(),updatedById:s.currentUserId,...this.invalidate(x)}),selectedAreaId:null})); this.showToast('テンプレートを適用しました'); }
+  deleteArea(id){ if(this.isReadOnly()) return; const m=this.editing(); this.setState(s=>({menus:s.menus.map(x=>x.id!==m.id?x:{...this.mapAP(x,p=>({...p,areas:p.areas.filter(a=>a.id!==id)})),...this.invalidate(x)}),selectedAreaId:s.selectedAreaId===id?null:s.selectedAreaId})); }
+  setPageImage(dataUrl){ if(this.isReadOnly()) return; const m=this.editing(); this.setState(s=>({menus:s.menus.map(x=>x.id!==m.id?x:{...this.mapAP(x,p=>({...p,image:dataUrl})),updatedAt:this.now(),updatedById:s.currentUserId,...this.invalidate(x)})})); }
+  switchPage(pid){ const m=this.editing(); this.setState(s=>({menus:s.menus.map(x=>x.id===m.id?{...x,activePageId:pid}:x),selectedAreaId:null})); }
+  addPage(){ if(this.isReadOnly()) return; const m=this.editing(); if((m.pages||[]).length>=5){ this.showToast('ページは最大5枚までです','warn'); return; } const p=this.mkPage('ページ'+((m.pages||[]).length+1),null,[]); this.setState(s=>({menus:s.menus.map(x=>x.id!==m.id?x:{...x,pages:[...x.pages,p],activePageId:p.id,updatedAt:this.now(),updatedById:s.currentUserId,...this.invalidate(x)}),selectedAreaId:null})); this.showToast('ページを追加しました'); }
+  deletePage(pid){ if(this.isReadOnly()) return; const m=this.editing(); if((m.pages||[]).length<=1){ this.showToast('最後のページは削除できません','warn'); return; } this.setState(s=>({menus:s.menus.map(x=>{ if(x.id!==m.id) return x; const pages=x.pages.filter(p=>p.id!==pid); const areas2=pages.map(p=>({...p,areas:p.areas.map(a=>(a.action.type==='richmenuswitch'&&a.action.target===pid)?{...a,action:{type:'message',text:''}}:a)})); const act=x.activePageId===pid?pages[0].id:x.activePageId; return {...x,pages:areas2,activePageId:act,updatedAt:this.now(),updatedById:s.currentUserId,...this.invalidate(x)}; }),selectedAreaId:null})); this.showToast('ページを削除しました','warn'); }
+  renamePage(pid){ if(this.isReadOnly()) return; const m=this.editing(); const p=m.pages.find(x=>x.id===pid); const v=window.prompt('ページ名を入力',p?p.name:''); if(v!==null&&v.trim()){ this.setState(s=>({menus:s.menus.map(x=>x.id!==m.id?x:{...x,pages:x.pages.map(pp=>pp.id===pid?{...pp,name:v.trim()}:pp)})})); } }
+
+  relPct(e){ const r=this.canvasEl.getBoundingClientRect(); return {x:((e.clientX-r.left)/r.width)*100,y:((e.clientY-r.top)/r.height)*100}; }
+  onCanvasDown(e){ if(this.state.mode!=='draw'||this.isReadOnly()){ if(e.target===this.canvasEl) this.setState({selectedAreaId:null}); return; } const p=this.relPct(e); this.drawStart=p; try{this.canvasEl.setPointerCapture(e.pointerId);}catch(x){} this.setState({drawing:{x:p.x,y:p.y,w:0,h:0},selectedAreaId:null}); }
+  onCanvasMove(e){ if(!this.state.drawing) return; const p=this.relPct(e),s=this.drawStart; const x=this.clamp(Math.min(s.x,p.x),0,100),y=this.clamp(Math.min(s.y,p.y),0,100); let w=Math.abs(p.x-s.x),h=Math.abs(p.y-s.y); w=Math.min(w,100-x); h=Math.min(h,100-y); this.setState({drawing:{x,y,w,h}}); }
+  onCanvasUp(e){ const d=this.state.drawing; if(d){ if(d.w>3&&d.h>3) this.addArea({x:this.fitX(d.x),y:this.fitY(d.y),w:this.fitX(d.w),h:this.fitY(d.h)}); this.setState({drawing:null}); } }
+  onAreaDown(id,e){ e.stopPropagation(); if(this.state.mode==='draw'){return;} this.setState({selectedAreaId:id}); if(this.isReadOnly()) return; const m=this.editing(),a=this.AP(m).areas.find(x=>x.id===id); const r=this.canvasEl.getBoundingClientRect(); this.drag={id,sx:e.clientX,sy:e.clientY,ox:a.x,oy:a.y,rw:r.width,rh:r.height,moved:false}; try{e.currentTarget.setPointerCapture(e.pointerId);}catch(x){} }
+  onAreaMove(e){ if(!this.drag) return; const d=this.drag; const dx=((e.clientX-d.sx)/d.rw)*100, dy=((e.clientY-d.sy)/d.rh)*100; if(Math.abs(dx)<0.3&&Math.abs(dy)<0.3&&!d.moved) return; d.moved=true; const a=this.AP(this.editing()).areas.find(x=>x.id===d.id); if(!a) return; const nx=this.clamp(d.ox+dx,0,100-a.w), ny=this.clamp(d.oy+dy,0,100-a.h); this.updateArea(d.id,{x:nx,y:ny}); }
+  onAreaUp(e){ if(this.drag){ if(this.drag.moved){ const a=this.AP(this.editing()).areas.find(x=>x.id===this.drag.id); if(a) this.updateArea(this.drag.id,{x:this.clamp(this.fitX(a.x),0,100-a.w),y:this.clamp(this.fitY(a.y),0,100-a.h)}); } this.drag=null; } }
+  onHandleDown(id,dir,e){ e.stopPropagation(); if(this.isReadOnly()) return; const a=this.AP(this.editing()).areas.find(x=>x.id===id); if(!a) return; const r=this.canvasEl.getBoundingClientRect(); this.resize={id,dir,sx:e.clientX,sy:e.clientY,ox:a.x,oy:a.y,ow:a.w,oh:a.h,rw:r.width,rh:r.height,moved:false}; try{e.currentTarget.setPointerCapture(e.pointerId);}catch(x){} this.setState({selectedAreaId:id}); }
+  onResizeMove(e){ if(!this.resize) return; const z=this.resize; const dx=((e.clientX-z.sx)/z.rw)*100, dy=((e.clientY-z.sy)/z.rh)*100, MIN=2; if(Math.abs(dx)<0.3&&Math.abs(dy)<0.3&&!z.moved) return; z.moved=true; let x=z.ox,y=z.oy,w=z.ow,h=z.oh; if(z.dir.indexOf('e')>=0) w=z.ow+dx; if(z.dir.indexOf('s')>=0) h=z.oh+dy; if(z.dir.indexOf('w')>=0){ w=z.ow-dx; x=z.ox+dx; } if(z.dir.indexOf('n')>=0){ h=z.oh-dy; y=z.oy+dy; } if(w<MIN){ if(z.dir.indexOf('w')>=0) x=z.ox+z.ow-MIN; w=MIN; } if(h<MIN){ if(z.dir.indexOf('n')>=0) y=z.oy+z.oh-MIN; h=MIN; } if(x<0){ w+=x; x=0; } if(y<0){ h+=y; y=0; } if(x+w>100) w=100-x; if(y+h>100) h=100-y; this.updateArea(z.id,{x,y,w,h}); }
+  onResizeUp(e){ if(this.resize){ if(this.resize.moved){ const a=this.AP(this.editing()).areas.find(x=>x.id===this.resize.id); if(a) this.updateArea(this.resize.id,{x:this.fitX(a.x),y:this.fitY(a.y),w:this.fitX(a.w),h:this.fitY(a.h)}); } this.resize=null; } }
+  changeRole(id,role){ if(this.me().role!=='admin') return; this.setState(s=>({members:s.members.map(x=>x.id===id?{...x,role}:x)})); this.showToast(this.member(id).name+' の権限を変更しました'); }
+  toggleSuspend(id){ if(this.me().role!=='admin'||id===this.state.currentUserId) return; const mb=this.member(id); const next=mb.status==='suspended'?'active':'suspended'; this.setState(s=>({members:s.members.map(x=>x.id===id?{...x,status:next}:x)})); this.showToast(mb.name+(next==='suspended'?' を停止しました':' を再開しました'),next==='suspended'?'warn':'ok'); }
+  deleteMember(id){ if(this.me().role!=='admin'||id===this.state.currentUserId) return; const mb=this.member(id); this.setState(s=>({members:s.members.filter(x=>x.id!==id)})); this.showToast(mb.name+' を削除しました','warn'); }
+  buildAction(ac,m){ if(ac.type==='uri'){ const o={type:'uri'}; if(ac.label) o.label=ac.label; o.uri=ac.uri||''; return o; } if(ac.type==='message'){ return {type:'message',text:ac.text||''}; } if(ac.type==='richmenuswitch'){ const o={type:'richmenuswitch',richMenuAliasId:m?this.aliasId(m,ac.target):(ac.target||''),data:'switch'}; if(ac.label) o.label=ac.label; return o; } const o={type:'postback',data:ac.data||''}; if(ac.displayText) o.displayText=ac.displayText; return o; }
+  buildPayload(m,page){ const W=2500,H=(m.size==='small'?843:1686); const pg=page||this.AP(m); return { size:{width:W,height:H}, selected:m.defaultBehavior!=='collapsed', name:m.name+(((m.pages||[]).length>1)?(' - '+pg.name):''), chatBarText:m.chatBarText, areas:pg.areas.map(a=>({bounds:{x:Math.round(a.x/100*W),y:Math.round(a.y/100*H),width:Math.round(a.w/100*W),height:Math.round(a.h/100*H)},action:this.buildAction(a.action,m)})) }; }
+  buildMultiPlan(m){ return (m.pages||[]).map((p,i)=>({page:p.name,alias:this.aliasId(m,p.id),isDefault:i===0,payload:this.buildPayload(m,p)})); }
+  payloadJson(m){ const pages=(m.pages||[]); if(pages.length>1){ return JSON.stringify(this.buildMultiPlan(m).map(x=>({page:x.page,richMenuAliasId:x.alias,default:x.isDefault,body:x.payload})),null,2); } return JSON.stringify(this.buildPayload(m),null,2); }
+  copyText(t,msg){ try{ navigator.clipboard.writeText(t); this.showToast(msg||'コピーしました'); }catch(e){ this.showToast('コピーに失敗しました','warn'); } }
+  ls(k){ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } }
+  setLs(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  tokenStr(){ const st=this.currentStore(); return st?(st.token||'').trim():''; }
+  apiReady(){ return !!(this.state.apiProxy && this.state.apiProxy.trim() && this.tokenStr()); }
+  baseFor(host){ const p=(this.state.apiProxy||'').trim().replace(/\/$/,''); return p||host; }
+  authHeaders(extra){ return Object.assign({Authorization:'Bearer '+this.tokenStr()}, extra||{}); }
+  async apiCreate(m){ const r=await fetch(this.baseFor('https://api.line.me')+'/v2/bot/richmenu',{method:'POST',headers:this.authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(this.buildPayload(m))}); if(!r.ok) throw new Error('登録失敗 '+r.status+' '+(await r.text()).slice(0,120)); return (await r.json()).richMenuId; }
+  async apiUploadImage(id,dataUrl){ const blob=await (await fetch(dataUrl)).blob(); const r=await fetch(this.baseFor('https://api-data.line.me')+'/v2/bot/richmenu/'+id+'/content',{method:'POST',headers:this.authHeaders({'Content-Type':blob.type||'image/png'}),body:blob}); if(!r.ok) throw new Error('画像アップロード失敗 '+r.status); }
+  async apiSetDefault(id){ const r=await fetch(this.baseFor('https://api.line.me')+'/v2/bot/user/all/richmenu/'+id,{method:'POST',headers:this.authHeaders()}); if(!r.ok) throw new Error('デフォルト設定失敗 '+r.status); }
+  async apiDelete(id){ const r=await fetch(this.baseFor('https://api.line.me')+'/v2/bot/richmenu/'+id,{method:'DELETE',headers:this.authHeaders()}); if(!r.ok) throw new Error('削除失敗 '+r.status); }
+  async apiList(){ const r=await fetch(this.baseFor('https://api.line.me')+'/v2/bot/richmenu/list',{headers:this.authHeaders()}); if(!r.ok) throw new Error('一覧取得失敗 '+r.status); return (await r.json()).richmenus||[]; }
+  isRealId(id){ return id && typeof id==='string' && id.indexOf('richmenu-')===0 && id.length>20; }
+  onProxyChange(e){ const v=e.target.value; this.setLs('rms_proxy',v); this.setState({apiProxy:v,storeStatus:{}}); }
+  setStoreStatus(id,st,msg){ this.setState(s=>({storeStatus:Object.assign({},s.storeStatus,{[id]:{status:st,msg:msg}})})); }
+  async apiListWith(token){ const r=await fetch(this.baseFor('https://api.line.me')+'/v2/bot/richmenu/list',{headers:{Authorization:'Bearer '+token}}); if(!r.ok) throw new Error('一覧取得失敗 '+r.status); return (await r.json()).richmenus||[]; }
+  async testStore(id){ const st=this.store(id); if(!(this.state.apiProxy||'').trim()){ this.setStoreStatus(id,'error','プロキシURLが未設定'); this.showToast('設定でプロキシURLを登録してください','warn'); return; } if(!(st.token||'').trim()){ this.setStoreStatus(id,'error','トークン未設定'); return; } this.setStoreStatus(id,'testing','接続中...'); try{ const list=await this.apiListWith(st.token.trim()); this.setStoreStatus(id,'ok','接続OK（'+list.length+'件）'); this.showToast(st.name+'：接続成功'); }catch(e){ this.setStoreStatus(id,'error',String(e.message||e).slice(0,90)); this.showToast(st.name+'：接続失敗','warn'); } }
+  async apiCreateBody(body){ const r=await fetch(this.baseFor('https://api.line.me')+'/v2/bot/richmenu',{method:'POST',headers:this.authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(body)}); if(!r.ok) throw new Error('登録失敗 '+r.status+' '+(await r.text()).slice(0,120)); return (await r.json()).richMenuId; }
+  async apiCreateAlias(aliasId,richMenuId){ try{ await fetch(this.baseFor('https://api.line.me')+'/v2/bot/richmenu/alias/'+aliasId,{method:'DELETE',headers:this.authHeaders()}); }catch(e){} const r=await fetch(this.baseFor('https://api.line.me')+'/v2/bot/richmenu/alias',{method:'POST',headers:this.authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({richMenuAliasId:aliasId,richMenuId})}); if(!r.ok) throw new Error('エイリアス作成失敗 '+r.status); }
+  async publishLive(menuId,logText){ const m=this.state.menus.find(x=>x.id===menuId); if(!m) return; const pages=m.pages||[]; this.showToast('LINEへ送信中...'); try{ const created=[]; for(const p of pages){ const id=await this.apiCreateBody(this.buildPayload(m,p)); if(p.image) await this.apiUploadImage(id,p.image); created.push({pid:p.id,id,alias:this.aliasId(m,p.id)}); } if(pages.length>1){ for(const c of created){ await this.apiCreateAlias(c.alias,c.id); } } const firstId=created[0].id; if(m.isDefault) await this.apiSetDefault(firstId); if(this.isRealId(m.richMenuId)&&m.richMenuId!==firstId){ try{ await this.apiDelete(m.richMenuId); }catch(e){} } this.patchMenu(m.id,{status:'published',changesRequested:false,richMenuId:firstId}); this.logAct(m.id,logText||'をLINEへ公開しました'); this.showToast('✓ LINEへ公開しました'+(pages.length>1?'（'+pages.length+'枚＋エイリアス）':'')); }catch(e){ this.showToast(String(e.message||e),'warn'); } }
+  proxyCode(){ return '# LINE API 中継プロキシ (Flask) — pip install flask flask-cors requests gunicorn\\n# トークンは管理ページから送られてくるので、ここには保存しません（店舗ごとに切替可能）。\\nimport os\\nfrom flask import Flask, request, Response\\nfrom flask_cors import CORS\\nimport requests\\n\\nALLOW_ORIGIN = os.environ.get(\"ALLOW_ORIGIN\", \"*\")  # 管理ページのURL推奨\\napp = Flask(__name__)\\nCORS(app, origins=ALLOW_ORIGIN, allow_headers=[\"Content-Type\", \"Authorization\"])\\n\\n@app.route(\"/<path:p>\", methods=[\"GET\",\"POST\",\"DELETE\",\"OPTIONS\"])\\ndef proxy(p):\\n    if request.method == \"OPTIONS\":\\n        return (\"\", 204)\\n    host = \"https://api-data.line.me\" if \"/content\" in p else \"https://api.line.me\"\\n    headers = {}\\n    auth = request.headers.get(\"Authorization\")  # 管理ページから来たトークンをそのまま転送\\n    if auth:\\n        headers[\"Authorization\"] = auth\\n    ct = request.headers.get(\"Content-Type\")\\n    if ct:\\n        headers[\"Content-Type\"] = ct\\n    r = requests.request(request.method, f\"{host}/{p}\", headers=headers, data=request.get_data())\\n    return Response(r.content, r.status_code, content_type=r.headers.get(\"Content-Type\", \"application/json\"))\\n\\nif __name__ == \"__main__\":\\n    app.run(host=\"0.0.0.0\", port=int(os.environ.get(\"PORT\", 8000)))'; }
+  onImageUpload(e){ if(this.isReadOnly()) return; const f=e.target.files&&e.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ this.setPageImage(rd.result); this.showToast('画像を設定しました'); }; rd.readAsDataURL(f); }
+
+  openEditor(id){ this.setState(s=>{ const menus=s.menus.map(m=>{ if(m.id!==id) return m; if(!m.lockedBy||m.lockedBy===s.currentUserId) return {...m,lockedBy:s.currentUserId}; return m; }); return {menus,view:'editor',editorView:'edit',editingId:id,selectedAreaId:null,mode:'select',versionsOpen:false}; }); }
+  backToList(){ this.setState(s=>({view:'dashboard',filter:'all',menus:s.menus.map(m=>(m.id===s.editingId&&m.lockedBy===s.currentUserId)?{...m,lockedBy:null}:m),userMenuOpen:false})); }
+  takeOver(){ if(this.me().role!=='admin') return; const m=this.editing(); this.patchMenu(m.id,{lockedBy:this.state.currentUserId},{noStamp:true}); this.logAct(m.id,'がロックを解除して編集を引き継ぎました'); this.showToast('編集を引き継ぎました'); }
+
+  createMenu(){ const size=this.props.newMenuSize||'large'; const me=this.state.currentUserId; const pg=this.mkPage('ページ1',null,[]); const m={id:this.uid('rm'),storeId:this.state.currentStoreId,name:'新規メニュー',size,status:'draft',changesRequested:false,reviewComment:'',reviewBy:null,isDefault:false,chatBarText:'メニュー',defaultBehavior:'shown',richMenuId:'未発行',lockedBy:me,updatedAt:this.now(),updatedById:me,activePageId:pg.id,pages:[pg],versions:[{id:'v1',label:'v1 — 下書き',note:'初回作成',when:this.now().slice(5),areaCount:0,current:true,userId:me}],activity:[{id:this.uid('a'),userId:me,text:'がメニューを作成しました',when:this.now().slice(5)}]}; this.setState(s=>({menus:[m,...s.menus],view:'editor',editorView:'edit',editingId:m.id,selectedAreaId:null,mode:'select'})); }
+  duplicate(id){ const src=this.state.menus.find(m=>m.id===id); const me=this.state.currentUserId; const c=JSON.parse(JSON.stringify(src)); c.id=this.uid('rm'); c.name=src.name+' のコピー'; c.status='draft'; c.changesRequested=false; c.reviewComment=''; c.reviewBy=null; c.isDefault=false; c.richMenuId='未発行'; c.lockedBy=null; c.updatedAt=this.now(); c.updatedById=me; const idmap={}; c.pages=(c.pages||[]).map(p=>{ const nid=this.uid('pg'); idmap[p.id]=nid; return {...p,id:nid,areas:p.areas.map(a=>({...a,id:this.uid('ar')}))}; }); c.pages=c.pages.map(p=>({...p,areas:p.areas.map(a=>a.action.type==='richmenuswitch'?{...a,action:{...a.action,target:idmap[a.action.target]||a.action.target}}:a)})); c.activePageId=idmap[c.activePageId]||c.pages[0].id; c.activity=[{id:this.uid('a'),userId:me,text:'が複製しました',when:this.now().slice(5)}]; this.setState(s=>({menus:[c,...s.menus]})); this.showToast('複製しました'); }
+  remove(id){ const m=this.state.menus.find(x=>x.id===id); const isA=this.me().role==='admin'; if(!(isA||m.status!=='published')) { this.showToast('公開中メニューの削除は管理者のみ可能です','warn'); return; } if(this.apiReady()&&this.isRealId(m.richMenuId)){ this.apiDelete(m.richMenuId).catch(()=>{}); } this.setState(s=>({menus:s.menus.filter(x=>x.id!==id),view:s.editingId===id?'dashboard':s.view})); this.showToast('削除しました','warn'); }
+  setDefault(id){ const r=this.me().role; if(r==='trainee'){ this.showToast('デフォルト設定は通常メンバー以上が可能です','warn'); return; } const tgt=this.state.menus.find(m=>m.id===id); if(this.apiReady()&&this.isRealId(tgt&&tgt.richMenuId)){ this.apiSetDefault(tgt.richMenuId).then(()=>this.showToast('LINEのデフォルトに設定しました')).catch(e=>this.showToast(String(e.message||e),'warn')); } this.setState(s=>({menus:s.menus.map(m=>({...m,isDefault:m.id===id}))})); this.logAct(id,'をデフォルトに設定しました'); if(!this.apiReady()) this.showToast('デフォルトに設定しました'); }
+  submitReview(){ if(this.isReadOnly()) return; const m=this.editing(); this.patchMenu(m.id,{status:'in_review',changesRequested:false}); this.logAct(m.id,'が公開を申請しました'); this.showToast('公開を申請しました'); }
+  publish(logText){ const m=this.editing(); if(this.apiReady()){ this.publishLive(m.id,logText); return; } const rid=m.richMenuId==='未発行'?'richmenu-'+Math.random().toString(16).slice(2,14):m.richMenuId; this.patchMenu(m.id,{status:'published',changesRequested:false,richMenuId:rid}); this.logAct(m.id,logText||'をLINEへ公開しました'); this.showToast('✓ アップロード（デモ）。実APIに接続するには設定でトークン/プロキシを登録してください'); }
+  approve(){ if(this.me().role!=='admin') return; this.publish('が承認して公開しました'); }
+  openReview(){ this.setState({reviewModalOpen:true}); }
+  submitChanges(){ if(this.me().role!=='admin') return; const m=this.editing(); const c=(this.reviewInput&&this.reviewInput.value.trim())||'修正をお願いします'; this.patchMenu(m.id,{status:'draft',changesRequested:true,reviewComment:c,reviewBy:this.state.currentUserId}); this.logAct(m.id,'が差し戻しました'); this.setState({reviewModalOpen:false}); this.showToast('差し戻しました','warn'); }
+  saveVersion(){ if(this.isReadOnly()) return; const m=this.editing(); const n=m.versions.length+1; const me=this.state.currentUserId; const ac=this.AP(m).areas.length; const ver={id:'v'+n,label:'v'+n,note:'手動保存',when:this.now().slice(5),areaCount:ac,current:true,userId:me,snap:JSON.parse(JSON.stringify({pages:m.pages,activePageId:m.activePageId,name:m.name,chatBarText:m.chatBarText,defaultBehavior:m.defaultBehavior}))}; this.setState(s=>({menus:s.menus.map(x=>x.id!==m.id?x:{...x,versions:[ver,...x.versions.map(v=>({...v,current:false}))]})})); this.logAct(m.id,'がバージョンを保存しました'); this.showToast('バージョンを保存しました'); }
+  restoreVersion(vid){ if(this.isReadOnly()) return; const m=this.editing(); const v=m.versions.find(x=>x.id===vid); if(!v||!v.snap) return; const snap=v.snap; const idmap={}; let pages; if(snap.pages){ pages=snap.pages.map(p=>{ const nid=this.uid('pg'); idmap[p.id]=nid; return {...p,id:nid,areas:p.areas.map(a=>({...a,id:this.uid('ar')}))}; }); pages=pages.map(p=>({...p,areas:p.areas.map(a=>a.action.type==='richmenuswitch'?{...a,action:{...a.action,target:idmap[a.action.target]||a.action.target}}:a)})); } else { pages=[this.mkPage('ページ1',snap.image,(snap.areas||[]).map(a=>({...a,id:this.uid('ar')})))]; } this.setState(s=>({menus:s.menus.map(x=>x.id!==m.id?x:{...x,name:snap.name,chatBarText:snap.chatBarText,defaultBehavior:snap.defaultBehavior,pages,activePageId:pages[0].id,updatedAt:this.now(),updatedById:s.currentUserId,...this.invalidate(x)}),selectedAreaId:null,versionsOpen:false})); this.logAct(m.id,'が'+v.label+'に復元しました'); this.showToast('復元しました'); }
+
+  avatar(member,size){ const s=size||22; return 'flex:none;width:'+s+'px;height:'+s+'px;border-radius:50%;background:'+member.color+';color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:'+(s*0.46)+'px;font-weight:700;'; }
+  stack(member,size){ const s=size||26; return 'flex:none;width:'+s+'px;height:'+s+'px;border-radius:50%;background:'+member.color+';color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:'+(s*0.42)+'px;font-weight:700;border:2px solid #fff;margin-left:-7px;'; }
+  statusMeta(m){ if(m.changesRequested) return {label:'要修正',short:'要修正',bg:'#fdeaea',fg:'#d6453c'}; switch(m.status){ case 'in_review':return {label:'承認待ち',short:'承認待ち',bg:'#e7f0ff',fg:'#1f6feb'}; case 'published':return {label:'公開中',short:'公開中',bg:'#e3f5ea',fg:'#15a05a'}; default:return {label:'下書き',short:'下書き',bg:'#eef0f2',fg:'#6b7280'}; } }
+  badge(meta){ return 'font-size:10px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap;background:'+meta.bg+';color:'+meta.fg+';'; }
+  sizeMeta(s){ return s==='small'?{label:'小サイズ',dims:'2500 × 843 px',aspect:'2500 / 843'}:{label:'大サイズ',dims:'2500 × 1686 px',aspect:'2500 / 1686'}; }
+  typeLabel(t){ return t==='uri'?'リンク (URI)':t==='message'?'テキスト送信':t==='richmenuswitch'?'ページ切替':'ポストバック'; }
+  typeShort(t){ return t==='uri'?'URI':t==='message'?'MSG':t==='richmenuswitch'?'TAB':'PB'; }
+  actSummary(a,m){ if(a.type==='uri') return a.uri||'(URL未設定)'; if(a.type==='message') return a.text||'(テキスト未設定)'; if(a.type==='richmenuswitch'){ const p=m&&(m.pages||[]).find(x=>x.id===a.target); return '→ '+(p?p.name:'(切替先未設定)'); } return a.data||'(データ未設定)'; }
+
+  renderVals(){
+    const s=this.state;
+    const base={ loggedOut:!s.currentUserId, loggedIn:!!s.currentUserId,
+      toastShow:!!s.toast, toastMsg:s.toast?s.toast.msg:'',
+      toastStyle:'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:60;background:'+(s.toast&&s.toast.kind==='warn'?'#5a3030':'#1b1f24')+';color:#fff;padding:11px 20px;border-radius:9px;font-size:13px;font-weight:500;box-shadow:0 8px 28px rgba(0,0,0,.3);',
+      stop:(e)=>e.stopPropagation() };
+
+    if(!s.currentUserId){
+      return {...base,
+        isLoginView:s.authView==='login', isRegisterView:s.authView==='register',
+        hasError:!!s.loginError, loginError:s.loginError,
+        loginEmailRef:(el)=>{this.loginEmail=el;}, loginPwRef:(el)=>{this.loginPw=el;},
+        regNameRef:(el)=>{this.regName=el;}, regEmailRef:(el)=>{this.regEmail=el;}, regPwRef:(el)=>{this.regPw=el;}, regRoleRef:(el)=>{this.regRole=el;},
+        onLogin:()=>this.login(), onLoginKey:(e)=>{ if(e.key==='Enter') this.login(); }, onRegister:()=>this.register(),
+        onShowRegister:()=>this.setState({authView:'register',loginError:''}), onShowLogin:()=>this.setState({authView:'login',loginError:''}),
+        quickAccounts:s.members.map(mb=>({name:mb.name,email:mb.email,initials:mb.initials,roleLabel:this.roleLabel(mb.role),avatarStyle:this.avatar(mb,30),roleBadge:this.roleBadgeStyle(mb.role),onClick:()=>this.quickLogin(mb.id)})),
+      };
+    }
+
+    const me=this.me(), isAdmin=me.role==='admin', isMember=me.role==='member', isTrainee=me.role==='trainee';
+    const team=s.members.map(mb=>({name:mb.name,initials:mb.initials,roleLabel:this.roleLabel(mb.role),isMe:mb.id===s.currentUserId,avatarStyle:this.avatar(mb,22),stackStyle:this.stack(mb,26)}));
+    const reviewQueue=s.menus.filter(m=>m.status==='in_review').length;
+    const common={...base,
+      isStores:s.view==='stores', isDashboard:s.view==='dashboard', isEditor:s.view==='editor', isActivity:s.view==='activity', isSettings:s.view==='settings', isAdmin,
+      onBack:()=>this.backToList(), onCreate:()=>this.createMenu(),
+      onGoStores:()=>this.setState({view:'stores',currentStoreId:null,userMenuOpen:false}),
+      onGoReview:()=>{ if(s.currentStoreId) this.setState({view:'dashboard',filter:'review',userMenuOpen:false}); else this.setState({view:'stores',userMenuOpen:false}); },
+      onGoActivity:()=>this.setState({view:'activity',userMenuOpen:false}), onGoSettings:()=>this.setState({view:'settings',userMenuOpen:false}),
+      navStoresStyle:this.navStyle(s.view==='stores'), navDashStyle:this.navStyle((s.view==='dashboard'||s.view==='editor')&&s.filter!=='review'), navReviewStyle:this.navStyle(s.view==='dashboard'&&s.filter==='review')+'justify-content:space-between;', navActivityStyle:this.navStyle(s.view==='activity'), navSettingsStyle:this.navStyle(s.view==='settings'),
+      hasReviewQueue:reviewQueue>0, reviewCount:reviewQueue, team,
+      meName:me.name, meInitials:me.initials, meRoleLabel:this.roleLabel(me.role), meEmail:me.email, meAvatarStyle:this.avatar(me,30),
+      userMenuOpen:s.userMenuOpen, onToggleUserMenu:()=>this.setState(st=>({userMenuOpen:!st.userMenuOpen})), onLogout:()=>this.logout(),
+    };
+
+    if(s.view==='stores'){
+      const stTone={idle:['未設定','#eef0f2','#6b7280'],testing:['接続中…','#e7f0ff','#1f6feb'],ok:['接続OK','#e3f5ea','#15a05a'],error:['エラー','#fdeaea','#d6453c']};
+      const stores=s.stores.map(st=>{ const ms=s.menus.filter(m=>m.storeId===st.id); const def=ms.find(m=>m.isDefault); const ss=s.storeStatus[st.id]; const tone=stTone[(ss&&ss.status)|| (st.token?'idle':'idle')]||stTone.idle; const reviewN=ms.filter(m=>m.status==='in_review').length;
+        return {id:st.id,name:st.name,lineId:st.lineId,token:st.token||'',menuCount:ms.length,publishedCount:ms.filter(m=>m.status==='published').length,reviewCount:reviewN,hasReview:reviewN>0,defaultName:def?def.name:'未設定',
+          statusLabel:(ss?ss.status:'')==='ok'?'接続OK':(ss&&ss.status==='error'?'接続エラー':(ss&&ss.status==='testing'?'接続中…':(st.token?'トークン設定済み':'トークン未設定'))),
+          statusStyle:'font-size:10px;font-weight:700;padding:3px 9px;border-radius:5px;white-space:nowrap;background:'+(ss&&ss.status==='ok'?'#e3f5ea':ss&&ss.status==='error'?'#fdeaea':st.token?'#eef4ff':'#eef0f2')+';color:'+(ss&&ss.status==='ok'?'#15a05a':ss&&ss.status==='error'?'#d6453c':st.token?'#1f6feb':'#6b7280')+';',
+          statusMsg:ss?ss.msg:'',
+          onEnter:()=>this.enterStore(st.id), onTokenChange:(e)=>this.setStoreToken(st.id,e.target.value), onTest:()=>this.testStore(st.id), tokenLocked:!isAdmin, onNameChange:(e)=>this.setStoreName(st.id,e.target.value), onLineIdChange:(e)=>this.setStoreLineId(st.id,e.target.value) };
+      });
+      return {...common, stores, storeCount:s.stores.length, canAddStore:isAdmin, onAddStore:()=>this.addStore(), proxySet:!!(s.apiProxy||'').trim(), proxyNotSet:!(s.apiProxy||'').trim() };
+    }
+
+    if(s.view==='dashboard'){
+      const storeMenus=s.menus.filter(m=>m.storeId===s.currentStoreId);
+      let list=storeMenus.slice();
+      if(s.filter==='mine') list=list.filter(m=>m.updatedById===s.currentUserId);
+      else if(s.filter==='review') list=list.filter(m=>m.status==='in_review');
+      else if(s.filter==='published') list=list.filter(m=>m.status==='published');
+      const filtBtn=(on)=>'border:1px solid '+(on?'#d8dce1':'transparent')+';background:'+(on?'#fff':'transparent')+';border-radius:7px;padding:6px 12px;font-size:12px;font-weight:'+(on?'600':'400')+';color:'+(on?'#1b1f24':'#6b7280')+';';
+      const menus=list.map(m=>{
+        const sm=this.sizeMeta(m.size), meta=this.statusMeta(m), ed=this.member(m.updatedById), lk=m.lockedBy?this.member(m.lockedBy):null;
+        const canDef=(me.role!=='trainee'), canDel=(isAdmin||m.status!=='published');
+        return {id:m.id,name:m.name,isDefault:m.isDefault,richMenuId:m.richMenuId,sizeLabel:sm.label,dims:sm.dims,pageCount:(m.pages||[]).length,isMultiPage:(m.pages||[]).length>1,
+          statusShort:meta.short,statusStyle:this.badge(meta),updatedShort:this.shortDate(m.updatedAt),
+          locked:!!lk,lockedName:lk?lk.name:'',
+          editorAvatar:this.avatar(ed,22),editorInitials:ed.initials,editorName:ed.name,
+          thumbStyle:'position:relative;width:52px;aspect-ratio:'+sm.aspect+';background:#f0f2f4;border:1px solid #e3e6ea;border-radius:5px;overflow:hidden;',
+          thumbAreas:this.AP(m).areas.map(a=>({boxStyle:'position:absolute;left:'+a.x+'%;top:'+a.y+'%;width:'+a.w+'%;height:'+a.h+'%;border:0.5px solid rgba(31,111,235,.4);background:rgba(31,111,235,.1);box-sizing:border-box;'})),
+          defDisabled:!canDef, delDisabled:!canDel,
+          iconDefStyle:'background:#fff;border:1px solid '+(canDef?'#d8dce1':'#eef0f2')+';border-radius:6px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;color:'+(canDef?'#5b636d':'#cdd2d8')+';',
+          iconDelStyle:'background:#fff;border:1px solid '+(canDel?'#f0d4d4':'#eef0f2')+';border-radius:6px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;color:'+(canDel?'#dc4b4b':'#dcdfe3')+';font-size:14px;',
+          onEdit:()=>this.openEditor(m.id),onDuplicate:()=>this.duplicate(m.id),onDelete:()=>this.remove(m.id),onSetDefault:()=>this.setDefault(m.id)};
+      });
+      const def=storeMenus.find(m=>m.isDefault); const cs=this.currentStore()||{name:'—',lineId:''};
+      return {...common,menus,noMenus:menus.length===0,statTotal:storeMenus.length,statReview:storeMenus.filter(m=>m.status==='in_review').length,statPublished:storeMenus.filter(m=>m.status==='published').length,defaultName:def?def.name:'未設定',
+        storeName:cs.name, storeLineId:cs.lineId, onBackToStores:()=>this.setState({view:'stores',currentStoreId:null}), onRenameStore:()=>this.renameStore(s.currentStoreId),
+        onFilterAll:()=>this.setState({filter:'all'}),onFilterMine:()=>this.setState({filter:'mine'}),onFilterReview:()=>this.setState({filter:'review'}),onFilterPub:()=>this.setState({filter:'published'}),
+        fAllStyle:filtBtn(s.filter==='all'),fMineStyle:filtBtn(s.filter==='mine'),fReviewStyle:filtBtn(s.filter==='review'),fPubStyle:filtBtn(s.filter==='published')};
+    }
+
+    if(s.view==='activity'){
+      const feed=[]; s.menus.forEach(mm=>{ (mm.activity||[]).forEach(a=>{ const u=this.member(a.userId); feed.push({menuName:mm.name,who:u.name,text:a.text,when:a.when,initials:u.initials,avatarStyle:this.avatar(u,30),_k:a.when}); }); });
+      feed.sort((a,b)=>a._k<b._k?1:a._k>b._k?-1:0);
+      return {...common, feed};
+    }
+    if(s.view==='settings'){
+      const settingsMembers=s.members.map(mb=>{ const suspended=mb.status==='suspended'; const isSelf=mb.id===s.currentUserId; return {id:mb.id,name:mb.name,email:mb.email,initials:mb.initials,avatarStyle:this.avatar(mb,30)+(suspended?'filter:grayscale(1);opacity:.55;':''),roleLabel:this.roleLabel(mb.role),roleBadge:this.roleBadgeStyle(mb.role),role:mb.role,isMe:isSelf,canEditRole:isAdmin&&!isSelf&&!suspended,lockRole:!(isAdmin&&!isSelf&&!suspended),onChangeRole:(e)=>this.changeRole(mb.id,e.target.value),
+        suspended,statusLabel:suspended?'停止中':'有効',statusStyle:'font-size:10px;font-weight:700;padding:2px 8px;border-radius:5px;background:'+(suspended?'#fdeaea':'#e3f5ea')+';color:'+(suspended?'#d6453c':'#15a05a')+';',
+        canManage:isAdmin&&!isSelf,suspendLabel:suspended?'再開':'停止',onSuspend:()=>this.toggleSuspend(mb.id),onDelete:()=>this.deleteMember(mb.id),rowOpacity:suspended?'opacity:.7;':''};});
+      const proxySet=!!(s.apiProxy||'').trim();
+      return {...common, settingsMembers,
+        apiProxy:s.apiProxy,
+        apiStatusLabel:proxySet?'設定済み':'未設定', apiStatusStyle:'font-size:10px;font-weight:700;padding:3px 9px;border-radius:5px;background:'+(proxySet?'#e3f5ea':'#eef0f2')+';color:'+(proxySet?'#15a05a':'#6b7280')+';',
+        apiCfgLocked:!isAdmin, apiCfgOpacity:(!isAdmin?'opacity:.5;':''),
+        onProxyChange:(e)=>this.onProxyChange(e), onCopyProxyCode:()=>this.copyText(this.proxyCode().replace(/\\n/g,'\n'),'プロキシのコードをコピーしました'),
+      };
+    }
+
+    const m=this.editing();
+    if(!m) return {...common,isEditor:false,isDashboard:true,menus:[],noMenus:true,statTotal:0,statReview:0,statPublished:0,defaultName:'未設定',onFilterAll:()=>{},onFilterMine:()=>{},onFilterReview:()=>{},onFilterPub:()=>{},fAllStyle:'',fMineStyle:'',fReviewStyle:'',fPubStyle:''};
+    const sm=this.sizeMeta(m.size), meta=this.statusMeta(m), ro=this.isReadOnly(), draw=s.mode==='draw';
+    const PXW=2500, PXH=(m.size==='small'?843:1686);
+    const ed=this.member(m.updatedById), lockHolder=m.lockedBy?this.member(m.lockedBy):null, lockedByOther=lockHolder&&m.lockedBy!==s.currentUserId;
+    const ap=this.AP(m), aAreas=ap.areas, aImage=ap.image, pages=m.pages||[];
+
+    const canvasBg=aImage?'background-image:url('+aImage+');background-size:cover;background-position:center;background-color:#fff;':'background-color:#fff;background-image:repeating-linear-gradient(45deg,#f3f4f6 0,#f3f4f6 10px,#eceef1 10px,#eceef1 20px);';
+    const canvasStyle='position:relative;width:100%;aspect-ratio:'+sm.aspect+';border:1px solid #d2d6dc;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.06);touch-action:none;cursor:'+(draw&&!ro?'crosshair':'default')+';'+canvasBg;
+    const hdef=[['nw','top:-6px;left:-6px','nwse-resize'],['n','top:-6px;left:50%;transform:translateX(-50%)','ns-resize'],['ne','top:-6px;right:-6px','nesw-resize'],['e','top:50%;right:-6px;transform:translateY(-50%)','ew-resize'],['se','bottom:-6px;right:-6px','nwse-resize'],['s','bottom:-6px;left:50%;transform:translateX(-50%)','ns-resize'],['sw','bottom:-6px;left:-6px','nesw-resize'],['w','top:50%;left:-6px;transform:translateY(-50%)','ew-resize']];
+    const areas=aAreas.map((a,i)=>{ const sel=a.id===s.selectedAreaId; const showH=sel&&!ro&&!draw; return {id:a.id,label:(i+1)+' '+this.typeShort(a.action.type),
+      boxStyle:'position:absolute;left:'+a.x+'%;top:'+a.y+'%;width:'+a.w+'%;height:'+a.h+'%;box-sizing:border-box;border-radius:2px;border:'+(sel?'2px solid #1f6feb':'1.5px solid rgba(31,111,235,.55)')+';background:'+(sel?'rgba(31,111,235,.18)':'rgba(31,111,235,.07)')+';cursor:'+(draw?'crosshair':ro?'pointer':'move')+';pointer-events:'+(draw?'none':'auto')+';',
+      badgeStyle:'position:absolute;top:4px;left:4px;background:'+(sel?'#1f6feb':'rgba(31,111,235,.85)')+';color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;font-family:\'IBM Plex Mono\',monospace;',
+      handles: showH?hdef.map(d=>({style:'position:absolute;'+d[1]+';width:11px;height:11px;background:#fff;border:1.5px solid #1f6feb;border-radius:2px;z-index:6;box-sizing:border-box;cursor:'+d[2]+';',onPointerDown:(e)=>this.onHandleDown(a.id,d[0],e)})):[],
+      onPointerDown:(e)=>this.onAreaDown(a.id,e)}; });
+    const areaRows=aAreas.map((a,i)=>{ const sel=a.id===s.selectedAreaId; return {num:i+1,typeLabel:this.typeLabel(a.action.type),summary:this.actSummary(a.action,m),
+      rowStyle:'display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:8px;cursor:pointer;border:1px solid '+(sel?'#bcd3fb':'#eef0f2')+';background:'+(sel?'#eef4ff':'#fafbfc')+';',
+      numStyle:'flex:none;width:20px;height:20px;border-radius:5px;background:'+(sel?'#1f6feb':'#d4d8dd')+';color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:\'IBM Plex Mono\',monospace;',
+      onSelect:()=>this.setState({selectedAreaId:a.id}),onDelete:(e)=>{e.stopPropagation();this.deleteArea(a.id);}}; });
+    const sa=aAreas.find(a=>a.id===s.selectedAreaId), r1=n=>Math.round(n*10)/10;
+    const switchOpts=pages.filter(p=>p.id!==m.activePageId).map(p=>({id:p.id,name:p.name}));
+    const selectedArea=sa?{index:aAreas.indexOf(sa)+1,x:r1(sa.x),y:r1(sa.y),w:r1(sa.w),h:r1(sa.h),xpx:Math.round(sa.x/100*PXW),ypx:Math.round(sa.y/100*PXH),wpx:Math.round(sa.w/100*PXW),hpx:Math.round(sa.h/100*PXH),maxH:PXH,actionType:sa.action.type,isUri:sa.action.type==='uri',isMessage:sa.action.type==='message',isPostback:sa.action.type==='postback',isSwitch:sa.action.type==='richmenuswitch',uri:sa.action.uri||'',label:sa.action.label||'',text:sa.action.text||'',data:sa.action.data||'',displayText:sa.action.displayText||'',target:sa.action.target||'',switchOpts,hasSwitchTargets:switchOpts.length>0,noSwitchTargets:switchOpts.length===0}:null;
+    const templates=this.templateDefs(m.size).map(t=>{ const active=this.sig(t.geo)===this.sig(aAreas), tm=this.sizeMeta(m.size); return {id:t.id,name:t.name,previewStyle:'position:relative;width:46px;aspect-ratio:'+tm.aspect+';background:#fff;border:1px solid #e3e6ea;border-radius:3px;overflow:hidden;margin-bottom:5px;',
+      cells:t.geo.map(g=>({boxStyle:'position:absolute;left:'+g.x+'%;top:'+g.y+'%;width:'+g.w+'%;height:'+g.h+'%;border:0.75px solid #c3ccd6;background:#eef2f7;box-sizing:border-box;'})),
+      btnStyle:'display:flex;flex-direction:column;align-items:center;background:'+(active?'#eef4ff':'#fff')+';border:1px solid '+(active?'#1f6feb':'#dde1e6')+';border-radius:8px;padding:8px 9px 7px;min-width:62px;'+(ro?'opacity:.55;':''),
+      onApply:()=>this.applyTemplate(t.geo)}; });
+    const drawing=s.drawing;
+    const gridOn=(this.props.gridGuide??true);
+    const ppId=(s.previewPageId&&pages.find(p=>p.id===s.previewPageId))?s.previewPageId:m.activePageId;
+    const ppage=pages.find(p=>p.id===ppId)||ap;
+    const pa=ppage.areas.map((a,i)=>{ const isSw=a.action.type==='richmenuswitch'; return {label:i+1,
+      boxStyle:'position:absolute;left:'+a.x+'%;top:'+a.y+'%;width:'+a.w+'%;height:'+a.h+'%;box-sizing:border-box;border:1px solid rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;cursor:'+(isSw?'pointer':'default')+';background:'+(isSw?'rgba(31,111,235,.14)':'transparent')+';',
+      labelStyle:'background:'+(isSw?'#1f6feb':'rgba(20,23,28,.45)')+';color:#fff;font-size:9px;font-weight:700;min-width:15px;height:15px;padding:0 4px;border-radius:8px;display:flex;align-items:center;justify-content:center;',
+      onClick:isSw?(()=>this.setState({previewPageId:a.action.target})):(()=>{}) }; });
+    const previewBg=ppage.image?'background-image:url('+ppage.image+');background-size:cover;background-position:center;':'background:repeating-linear-gradient(45deg,#f0f1f3 0,#f0f1f3 8px,#e8eaed 8px,#e8eaed 16px);';
+    const previewTabs=pages.map(p=>({name:p.name,active:p.id===ppId,onClick:()=>this.setState({previewPageId:p.id}),
+      style:'border:none;border-radius:6px;padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer;background:'+(p.id===ppId?'#1f6feb':'#eef0f2')+';color:'+(p.id===ppId?'#fff':'#6b7280')+';'}));
+    const seg=(on)=>'border:none;padding:7px 12px;font-size:11.5px;font-weight:600;background:'+(on?'#1f6feb':'transparent')+';color:'+(on?'#fff':'#6b7280')+';';
+
+    // stepper (approval applies only for trainee flow)
+    const needsApproval=(isTrainee||m.status==='in_review');
+    let stepDefs, stIdx;
+    if(needsApproval){ stepDefs=['下書き','公開申請','公開']; stIdx=m.status==='published'?2:m.status==='in_review'?1:0; }
+    else { stepDefs=['下書き','公開']; stIdx=m.status==='published'?1:0; }
+    const steps=stepDefs.map((lab,i)=>{ const done=i<stIdx, cur=i===stIdx, red=(i===0&&m.changesRequested); const bg=red?'#d6453c':done?'#15a05a':cur?'#1f6feb':'#e3e6ea'; const fg=(done||cur||red)?'#fff':'#9aa1aa';
+      return {label:red?'要修正':lab,mark:done?'✓':(i+1),hasLine:i<stepDefs.length-1,
+        dotStyle:'flex:none;width:20px;height:20px;border-radius:50%;background:'+bg+';color:'+fg+';display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;',
+        labelStyle:'font-size:11.5px;margin:0 6px;font-weight:'+(cur?'700':'400')+';color:'+(red?'#d6453c':cur?'#1b1f24':done?'#4b5159':'#9aa1aa')+';',
+        lineStyle:'width:26px;height:2px;background:'+(done?'#15a05a':'#e3e6ea')+';margin-right:6px;'}; });
+
+    let primary=null, secondary=null, infoChip=null;
+    if(m.status==='published'){ if(isAdmin){ primary={label:'↑ 再アップロード',css:'background:#fff;color:#06a045;border:1px solid #b7e6c8;',onClick:()=>this.publish('が再アップロードしました')}; } else { infoChip={label:'公開中',bg:'#e3f5ea',fg:'#15a05a'}; } }
+    else if(m.status==='in_review'){ if(isAdmin){ primary={label:'承認して公開',css:'background:#15a05a;color:#fff;',onClick:()=>this.approve()}; secondary={label:'差し戻し',onClick:()=>this.openReview()}; } else if(isMember){ primary={label:'↑ LINEへ公開',css:'background:#06c755;color:#fff;',onClick:()=>this.publish('を公開しました')}; } else { infoChip={label:'承認待ち',bg:'#e7f0ff',fg:'#1f6feb'}; } }
+    else { /* draft */ if(lockedByOther&&!isAdmin){ infoChip={label:'他ユーザーが編集中',bg:'#fbf2e0',fg:'#b7791f'}; } else if(isTrainee){ primary={label:m.changesRequested?'修正して再申請':'公開を申請',css:'background:#1f6feb;color:#fff;',onClick:()=>this.submitReview()}; } else { primary={label:'↑ LINEへ公開',css:'background:#06c755;color:#fff;',onClick:()=>this.publish('をLINEへ公開しました')}; } }
+
+    const versions=m.versions.map(v=>{ const au=this.member(v.userId); return {label:v.label,note:v.note,when:v.when,isCurrent:!!v.current,canRestore:!!v.snap,authorAvatar:this.avatar(au,16),authorInitials:au.initials,authorName:au.name,
+      dotStyle:'width:11px;height:11px;border-radius:50%;background:'+(v.current?'#15a05a':'#c4cad2')+';border:2px solid #fff;box-shadow:0 0 0 1px '+(v.current?'#15a05a':'#c4cad2')+';margin-top:3px;',onRestore:()=>this.restoreVersion(v.id)}; });
+    const activity=(m.activity||[]).map(a=>{ const u=this.member(a.userId); return {who:u.name,text:a.text,when:a.when,initials:u.initials,avatarStyle:this.avatar(u,26)}; });
+    const presList=[]; if(lockHolder) presList.push({mb:lockHolder,title:lockHolder.name+'（編集中）'}); presList.push({mb:me,title:me.name+'（閲覧中）'});
+    const seen={}; const presence=presList.filter(p=>{ if(seen[p.mb.id]) return false; seen[p.mb.id]=1; return true; }).map(p=>({initials:p.mb.initials,title:p.title,stackStyle:this.stack(p.mb,26)}));
+    const drawerVers=s.drawerTab==='versions';
+    const dtab=(on)=>'border:none;background:none;padding:7px 4px;margin-right:10px;font-size:12.5px;font-weight:'+(on?'700':'400')+';color:'+(on?'#1b1f24':'#9aa1aa')+';border-bottom:2px solid '+(on?'#1f6feb':'transparent')+';';
+
+    return {...common,
+      menu:{name:m.name,chatBarText:m.chatBarText,defaultBehavior:m.defaultBehavior,sizeLabel:sm.label,dims:sm.dims,statusLabel:meta.label,statusStyle:this.badge(meta),richMenuId:m.richMenuId,isDefault:m.isDefault,editorAvatar:this.avatar(ed,22),editorInitials:ed.initials,editorName:ed.name},
+      readOnly:ro, canEditFlag:!ro, editAreaOpacity:ro?'opacity:.92;':'',
+      isEditView:s.editorView==='edit', isPreviewView:s.editorView==='preview',
+      onEditTab:()=>this.setState({editorView:'edit'}), onPreviewTab:()=>this.setState({editorView:'preview'}),
+      tabEditStyle:seg(s.editorView==='edit'), tabPreviewStyle:seg(s.editorView==='preview'), presence, steps,
+      showLockBanner:lockedByOther, lockHolderName:lockHolder?lockHolder.name:'', canTakeOver:lockedByOther&&isAdmin, onTakeOver:()=>this.takeOver(),
+      showChangesBanner:m.changesRequested&&!lockedByOther, reviewComment:m.reviewComment, reviewByName:m.reviewBy?this.member(m.reviewBy).name:'',
+      hasPrimary:!!primary, primaryLabel:primary?primary.label:'', onPrimary:primary?primary.onClick:(()=>{}),
+      primaryStyle:'border:none;border-radius:7px;padding:9px 16px;font-size:12.5px;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.12);'+(primary?primary.css:''),
+      showSecondary:!!secondary, secondaryLabel:secondary?secondary.label:'', onSecondary:secondary?secondary.onClick:(()=>{}),
+      hasInfoChip:!!infoChip, infoChipLabel:infoChip?infoChip.label:'', infoChipStyle:infoChip?('font-size:12px;font-weight:600;padding:8px 13px;border-radius:7px;background:'+infoChip.bg+';color:'+infoChip.fg+';'):'',
+      areaCount:aAreas.length, areaCountLabel:aAreas.length+' / 20 領域', hasAreas:aAreas.length>0, noAreas:aAreas.length===0,
+      areas, areaRows, selectedArea, hasSelected:!!sa, noSelected:!sa,
+      canvasStyle, canvasRef:(el)=>{this.canvasEl=el;}, onCanvasDown:(e)=>this.onCanvasDown(e), onCanvasMove:(e)=>this.onCanvasMove(e), onCanvasUp:(e)=>this.onCanvasUp(e), onAreaMove:(e)=>this.onAreaMove(e), onAreaUp:(e)=>this.onAreaUp(e),
+      drawingActive:!!drawing, drawingStyle:drawing?('position:absolute;left:'+drawing.x+'%;top:'+drawing.y+'%;width:'+drawing.w+'%;height:'+drawing.h+'%;border:2px dashed #1f6feb;background:rgba(31,111,235,.12);pointer-events:none;border-radius:2px;'):'',
+      gridOn, gridStyle:'position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,rgba(20,23,28,.06) 1px,transparent 1px),linear-gradient(to bottom,rgba(20,23,28,.06) 1px,transparent 1px);background-size:10% '+(m.size==='small'?'33.33%':'12.5%')+';',
+      hasImage:!!aImage, noImage:!aImage, onImageUpload:(e)=>this.onImageUpload(e), onClearImage:()=>{this.setPageImage(null);},
+      uploadLabelStyle:'background:#fff;border:1px solid #d8dce1;border-radius:7px;padding:8px 13px;font-size:12px;font-weight:500;color:#4b5159;display:inline-flex;align-items:center;gap:7px;'+(ro?'opacity:.5;pointer-events:none;':'cursor:pointer;'),
+      templates,
+      sizeLargeStyle:seg(m.size==='large')+'border-radius:0;'+(ro?'opacity:.6;':''), sizeSmallStyle:seg(m.size==='small')+'border-radius:0;'+(ro?'opacity:.6;':''),
+      onSizeLarge:()=>this.updateMenu({size:'large'}), onSizeSmall:()=>this.updateMenu({size:'small'}),
+      modeSelectStyle:seg(s.mode==='select')+'border-radius:0;'+(ro?'opacity:.6;':''), modeDrawStyle:seg(s.mode==='draw')+'border-radius:0;'+(ro?'opacity:.6;':''),
+      onSelectMode:()=>this.setState({mode:'select'}), onDrawMode:()=>{ if(!ro) this.setState({mode:'draw'}); },
+      onNameChange:(e)=>this.updateMenu({name:e.target.value}), onChatBarChange:(e)=>this.updateMenu({chatBarText:e.target.value}), onBehaviorChange:(e)=>this.updateMenu({defaultBehavior:e.target.value}),
+      onActionType:(e)=>{const t=e.target.value;const dft=switchOpts[0]?switchOpts[0].id:'';const b=t==='uri'?{type:'uri',label:'',uri:''}:t==='message'?{type:'message',text:''}:t==='richmenuswitch'?{type:'richmenuswitch',label:'',target:dft}:{type:'postback',data:'',displayText:''};this.updateArea(s.selectedAreaId,{action:b});},
+      onFieldTarget:(e)=>this.updateAction(s.selectedAreaId,{target:e.target.value}),
+      onFieldUri:(e)=>this.updateAction(s.selectedAreaId,{uri:e.target.value}), onFieldLabel:(e)=>this.updateAction(s.selectedAreaId,{label:e.target.value}), onFieldText:(e)=>this.updateAction(s.selectedAreaId,{text:e.target.value}), onFieldData:(e)=>this.updateAction(s.selectedAreaId,{data:e.target.value}), onFieldDisplay:(e)=>this.updateAction(s.selectedAreaId,{displayText:e.target.value}),
+      onAreaXpx:(e)=>this.updateArea(s.selectedAreaId,{x:this.clamp((parseFloat(e.target.value)||0)/PXW*100,0,100)}), onAreaYpx:(e)=>this.updateArea(s.selectedAreaId,{y:this.clamp((parseFloat(e.target.value)||0)/PXH*100,0,100)}), onAreaWpx:(e)=>this.updateArea(s.selectedAreaId,{w:this.clamp((parseFloat(e.target.value)||1)/PXW*100,0.5,100)}), onAreaHpx:(e)=>this.updateArea(s.selectedAreaId,{h:this.clamp((parseFloat(e.target.value)||1)/PXH*100,0.5,100)}),
+      onResizeMove:(e)=>this.onResizeMove(e), onResizeUp:(e)=>this.onResizeUp(e),
+      onSaveVersion:()=>this.saveVersion(), btnSaveVerStyle:'flex:1;background:#fff;border:1px solid #d8dce1;border-radius:7px;padding:9px;font-size:12px;font-weight:600;color:'+(ro?'#c2c7cd':'#4b5159')+';',
+      onSetDefaultEditor:()=>this.setDefault(m.id), defDisabledEditor:isTrainee, btnDefEditorStyle:'flex:1;background:#fff;border:1px solid '+(isTrainee?'#eef0f2':'#d8dce1')+';border-radius:7px;padding:9px;font-size:12px;font-weight:600;color:'+(isTrainee?'#c2c7cd':'#4b5159')+';',
+      onDuplicateEditor:()=>this.duplicate(m.id), btnDupEditorStyle:'flex:1;background:#fff;border:1px solid #d8dce1;border-radius:7px;padding:9px;font-size:12px;color:#6b7280;',
+      onDeleteEditor:()=>this.remove(m.id), delDisabledEditor:!(isAdmin||m.status!=='published'), btnDelEditorStyle:'flex:1;background:#fff;border:1px solid '+((isAdmin||m.status!=='published')?'#f0d4d4':'#eef0f2')+';border-radius:7px;padding:9px;font-size:12px;color:'+((isAdmin||m.status!=='published')?'#dc4b4b':'#dcdfe3')+';',
+      versionsOpen:s.versionsOpen, onOpenVersions:()=>this.setState({versionsOpen:true,drawerTab:'versions'}), onCloseVersions:()=>this.setState({versionsOpen:false}),
+      drawerVersionsView:drawerVers, drawerActivityView:!drawerVers, onDrawerVersions:()=>this.setState({drawerTab:'versions'}), onDrawerActivity:()=>this.setState({drawerTab:'activity'}), drawerVerTabStyle:dtab(drawerVers), drawerActTabStyle:dtab(!drawerVers),
+      drawerSaveBtnStyle:'width:100%;background:'+(ro?'#e3e6ea':'#1f6feb')+';color:'+(ro?'#aeb3ba':'#fff')+';border:none;border-radius:8px;padding:10px;font-weight:700;font-size:12.5px;',
+      versions, activity, previewCanvasStyle:'position:relative;width:100%;aspect-ratio:'+sm.aspect+';'+previewBg, previewAreas:pa, previewTabs, previewMultiPage:pages.length>1, previewNoImage:!ppage.image,
+      pageTabs:pages.map((p,i)=>({id:p.id,name:p.name,num:i+1,active:p.id===m.activePageId,areaCount:p.areas.length,hasImg:!!p.image,onSelect:()=>this.switchPage(p.id),onRename:(e)=>{e.stopPropagation();this.renamePage(p.id);},onDelete:(e)=>{e.stopPropagation();this.deletePage(p.id);},
+        tabStyle:'display:flex;align-items:center;gap:7px;padding:7px 11px;border-radius:8px 8px 0 0;cursor:pointer;border:1px solid '+(p.id===m.activePageId?'#d2d6dc':'transparent')+';border-bottom:'+(p.id===m.activePageId?'1px solid #fff':'1px solid transparent')+';background:'+(p.id===m.activePageId?'#fff':'transparent')+';margin-bottom:-1px;',
+        numStyle:'flex:none;width:17px;height:17px;border-radius:4px;background:'+(p.id===m.activePageId?'#1f6feb':'#c4cad2')+';color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;'})),
+      pageCount:pages.length, isMultiPage:pages.length>1, canAddPage:!ro&&pages.length<5, onAddPage:()=>this.addPage(), activePageName:ap.name,
+      reviewModalOpen:s.reviewModalOpen, onCloseReview:()=>this.setState({reviewModalOpen:false}), onSubmitChanges:()=>this.submitChanges(), reviewInputRef:(el)=>{this.reviewInput=el;},
+      apiModalOpen:s.apiModalOpen, onOpenApi:()=>this.setState({apiModalOpen:true}), onCloseApi:()=>this.setState({apiModalOpen:false}), onCopyPayload:()=>this.copyText(this.payloadJson(this.editing()),'JSONをコピーしました'),
+      payloadJson:this.payloadJson(m), isMultiPayload:pages.length>1, imageNote:(aImage?'画像は設定済みです。下のボタンで保存し、set_image_to_rich_menu でアップロードしてください。':'画像が未設定です。エディタで画像をアップロードしてください。')+'（推奨: '+sm.dims+' / JPG・PNG）',
+      onDownloadImage:()=>{ if(!aImage) return; const a=document.createElement('a'); a.href=aImage; a.download=(m.name||'richmenu')+'.png'; a.click(); this.showToast('画像をダウンロードしました'); },
+    };
+  }
+}
+</script>
+</body>
+</html>
